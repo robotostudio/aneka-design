@@ -1,6 +1,6 @@
 # Sign in
 
-**Tickets:** PRO-1 (BetterAuth login)
+**Tickets:** PRO-1 (login). The auth itself is faked here.
 **Covers:** sign in, forgotten password, first time from an invite, sign out, session ended
 **First pass in Paper:** "January 6 demo", screens 1.1 to 1.5
 

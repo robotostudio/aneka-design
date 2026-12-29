@@ -1,6 +1,6 @@
 # Write
 
-**Tickets:** PRO-12 and PRO-11 (title and URL), PRO-6 (rich text: Tiptap now, Profound's editor later), PRO-13 (several people editing at once, desired but not required)
+**Tickets:** PRO-12 and PRO-11 (title and URL), PRO-6 (rich text, using Tiptap), PRO-13 (several people editing at once, desired but not required)
 **Covers:** new post, the editor, saving, URL
 **First pass in Paper:** "January 6 demo", screens 3.1 to 3.3
 

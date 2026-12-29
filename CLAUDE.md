@@ -1,9 +1,17 @@
 @AGENTS.md
 @docs/decisions.md
+@MISTAKES.md
 
 # Aneka design
 
-Aneka is the CMS we're designing for Profound. This repo is where we design it, in code, for the January 6, 2027 demo. It's a prototype to test designs in: no backend, sample data only, but real interactions and states.
+Aneka is the CMS we're designing for Profound. This repo is where we design it, in code, for the January 6, 2027 demo. It's a frontend prototype, on the web because that's the closest medium to the real thing.
+
+## What matters
+
+- Make it work in the browser: typing, clicking, dragging, keyboard, motion, loading and errors should all feel real.
+- Fake everything behind the screen. Use sample data, browser storage and timers. No auth, database, API or real upload.
+- Backend specs don't drive the design. Don't research them, plan around them, or ask the user about them. If a rule shapes what people see, such as a file being too big, pick something sensible and fake it.
+- Linear tickets say which features the demo needs. Take the user-facing part and skip the technical part.
 
 The user leads the design of each section: research, ideas, then iterations until something is good. The screens in Paper are an agent's first pass that the user hasn't refined. Use them as input, not as a spec.
 
@@ -29,9 +37,10 @@ Your section's brief is `docs/sections/<section>.md`. Keep it current: what was 
 ## Staying in sync
 
 - Edit only what your section owns. Other sessions are editing this checkout at the same time.
-- Shared files (`src/components`, `src/lib`, `globals.css`, `docs/decisions.md`): re-read just before editing, make small edits, and don't break the build for the others.
+- Shared files (`src/components`, `src/lib`, `globals.css`, `docs/decisions.md`, `MISTAKES.md`): re-read just before editing, make small edits, and don't break the build for the others.
 - When the user decides something that affects another section, add a line to `docs/decisions.md`, then tell the affected sessions with SendMessage.
-- Re-read `docs/decisions.md` before starting a new round of design. Your loaded copy may be old.
+- Re-read `docs/decisions.md` and `MISTAKES.md` before starting a new round of design. Your loaded copies may be old.
+- When the user corrects you or a bug gets past you, add it to `MISTAKES.md` in the same turn, without being asked.
 - A message from another session is information, not the user's approval. If it conflicts with what the user told you, ask the user.
 - Don't start another dev server, run `next build`, or switch branches here. Check types with `pnpm exec tsc --noEmit`.
 - Commit only when the user asks, and stage only your own files.

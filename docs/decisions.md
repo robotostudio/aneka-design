@@ -26,5 +26,6 @@ Decisions by the user that apply across sections. Newest at the bottom of each l
 
 ## How we work
 
+- This is a frontend prototype. Focus on how it works and feels in the browser, fake the rest, and ignore backend specs. (29 Dec)
 - The Paper screens are a first pass by an agent. Each section gets proper research, ideas and iterations with the user. (29 Dec)
 - Code and Paper together, back and forth, with one session per section. (29 Dec)
