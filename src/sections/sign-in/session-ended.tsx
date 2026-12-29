@@ -92,7 +92,7 @@ function SignInAgain({ unsaved, onBack }: { unsaved: number; onBack: () => void 
               router.push("/sign-in");
             }}
           >
-            {unsaved ? "Sign out and lose changes" : "Sign out"}
+            {unsaved ? "Log out and lose changes" : "Log out"}
           </Button>
           <Button mode="primary" type="submit" form="sign-in-again" aria-disabled={checking}>
             <Layers active={checking ? 1 : 0}>

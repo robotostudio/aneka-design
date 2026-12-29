@@ -73,12 +73,6 @@
   background: rgb(0 0 0 / 50%);
   animation: fade-in 200ms ease-out;
 }
-.menu {
-  transform-origin: top left;
-}
-.menu:popover-open {
-  animation: menu-in 120ms cubic-bezier(0.23, 1, 0.32, 1);
-}
 .toast {
   animation: toast-in 250ms cubic-bezier(0.23, 1, 0.32, 1);
 }
@@ -92,12 +86,6 @@
 @keyframes fade-in {
   from {
     opacity: 0;
-  }
-}
-@keyframes menu-in {
-  from {
-    opacity: 0;
-    transform: scale(0.97);
   }
 }
 @keyframes toast-in {
@@ -236,7 +224,6 @@
     transition: none;
   }
   .dialog,
-  .menu:popover-open,
   .toast {
     animation-name: fade-in;
   }

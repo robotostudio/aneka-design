@@ -18,7 +18,7 @@ export const sections: Section[] = [
     id: "sign-in",
     title: "Sign in",
     href: "/sign-in",
-    scope: "Sign in, forgotten password, invite, sign out",
+    scope: "Sign in, forgotten password, invite, log out",
     starts: [
       {
         name: "Join from an invite",
@@ -48,7 +48,7 @@ export const sections: Section[] = [
         note: "The earlier panel, with cards that slide",
       },
       {
-        name: "Sign out and session ended",
+        name: "Log out and session ended",
         href: "/lab/sign-in/session",
         note: "The workspace menu, and signing in again without losing your page",
       },

@@ -16,7 +16,6 @@
 
 - 1Password's menu can cover part of the Sign in button. Profound's has the same overlap and Enter still works, so it's left as is.
 - Sign out and session ended are in the lab, waiting for the user's pick. The menu goes in AppShell's `workspace` slot, which the lab page already uses.
-- Profound's own workspace menu hasn't been seen, because the user was signed out. Compare ours with it.
 - The first pass also had "You don't have access yet", for someone signed in without a role. Not built.
 - Sign-in uses Profound's logo for now. It's one file, `logo.tsx`, so it's easy to swap when Aneka has its own.
 - The wait after too many wrong passwords is a placeholder (20 seconds).
@@ -54,7 +53,8 @@ To demo: any email and any password work. The password `wrong` shows the error, 
 
 **Sign out and session ended** (29 Dec, in the lab): `/lab/sign-in/session`. The dashed bar there sets up each case.
 
-- Sign out is in the workspace menu. With nothing unsaved it goes straight to `/sign-in`. With unsaved changes it asks first, in Palermo's confirm dialog.
+- The menu matches Profound's, from the user's screenshot: the email, the workspace, Settings, Theme and Log out. Left out: My Agency, Integrations, Getting started and the trust center. Settings and Theme have no screens, so they can't be clicked. It says "Log out", as theirs does.
+- Logging out is in the workspace menu. With nothing unsaved it goes straight to `/sign-in`. With unsaved changes it asks first, in Palermo's confirm dialog.
 - Session ended asks for the password over the page. It can't be dismissed, only signed in or out. Signing in saves what was waiting and puts the cursor back where it was.
 - `session.ts` holds the faked state. Write can set `unsaved`.
 - Profound itself sends signed-out visitors to its sign-in page and returns them after.
