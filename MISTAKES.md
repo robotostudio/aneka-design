@@ -15,6 +15,11 @@ Newest first.
 
 ## Design
 
+- **29 Dec, Sign in. Drew icons Palermo already has.** The crossed-out eye, Draft, Published and the button spinner were hand-made, and a few shared icons differed from the real set. → Take every icon and spinner from https://palermo.tryprofound.com/docs/icons, and check there before drawing one.
+- **29 Dec, Sign in. Kept a carousel control after the carousel was gone.** Write, Media and Posts marks floated on the dots with nothing to belong to. → When a pattern goes, remove its controls too. Don't put small text straight on a texture.
+- **29 Dec, Sign in. Left a hole under the first step of the panel.** The card was sized for its biggest moment, so the smaller first one sat above dead space, and dots were cleared there too. I'd noticed it and only softened it. → Judge every step of a sequence as a full composition by itself, the first one hardest, because it's what most people see.
+- **29 Dec, Sign in. Text didn't match Profound's, and the user had to ask.** Matched positions but guessed the type: Inter had no optical sizing, heading tracking was too tight, the subtitle was 13px instead of 14px. → Read type from their live page's computed styles, and compare text widths, not just positions.
+- **29 Dec, Sign in. Redesigned a flow Profound already has.** Built two versions of our own, and neither matched their live screens, which is what the user wanted. → When Profound has the same screen, build theirs first, then offer changes to it.
 - **28 Dec, Sign in. Changed a flow to match a reference.** Suggested one form because the storyboard had it. The user wants one step at a time. → References inform, the user's decisions win. Check `docs/decisions.md` first.
 - **28 Dec, Sign in. First side panel was a static table.** The user called it very boring next to Profound's, which has motion and depth. → Look closely at how Profound's version is built before designing ours.
 

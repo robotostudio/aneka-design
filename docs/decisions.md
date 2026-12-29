@@ -16,7 +16,9 @@ Decisions by the user that apply across sections. Newest at the bottom of each l
 ## Sign in
 
 - One step at a time: email first, then password. (28 Dec)
-- The right-hand panel (dot field, one bright card, dimmed cards either side) is locked. (28 Dec)
+- Sign-in screens and emails keep Profound's logo and name for now, instead of Aneka. (29 Dec)
+- Sign-in follows Profound's live site: email with the button beside it, then a second screen with the greyed email, the password and a full-width button. This replaces Stack. (29 Dec)
+- The panel is one post, start to finish: written, given a picture, then folded into the posts list. Signing in opens the card out into the app. It replaces the three cards. (29 Dec)
 
 ## Sidebar
 
@@ -29,3 +31,4 @@ Decisions by the user that apply across sections. Newest at the bottom of each l
 - This is a frontend prototype. Focus on how it works and feels in the browser, fake the rest, and ignore backend specs. (29 Dec)
 - The Paper screens are a first pass by an agent. Each section gets proper research, ideas and iterations with the user. (29 Dec)
 - Code and Paper together, back and forth, with one session per section. (29 Dec)
+- Keep the index page light: the current pick and main starting points show, other screens and iterations are folded away. (29 Dec)

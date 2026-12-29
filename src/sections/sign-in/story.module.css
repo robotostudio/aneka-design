@@ -1,0 +1,198 @@
+/* The dots clear behind the card, and fade at the sides. */
+.field {
+  mask-image:
+    radial-gradient(ellipse 360px 340px at center, transparent 55%, black 100%),
+    linear-gradient(90deg, transparent, black 15%, black 85%, transparent);
+  mask-composite: intersect;
+  animation: appear 1500ms ease-out both;
+}
+.stage {
+  animation: arrive 500ms cubic-bezier(0.23, 1, 0.32, 1) 400ms both;
+}
+
+/* A page that stays put until the post is done. Then it folds, from a fixed top edge. */
+.card {
+  height: 404px;
+  contain: layout paint;
+  transition: height 320ms cubic-bezier(0.2, 0, 0, 1);
+}
+.card[data-beat="posts"] {
+  height: 72px;
+  transition-delay: 90ms;
+}
+
+/* Old words leave first, new ones come in last. */
+.editor,
+.row {
+  opacity: 0;
+  filter: blur(4px);
+  transition:
+    opacity 110ms ease-out,
+    filter 110ms ease-out;
+}
+.editor[data-on="true"],
+.row[data-on="true"] {
+  opacity: 1;
+  filter: none;
+  transition-duration: 170ms;
+  transition-delay: 280ms;
+}
+
+.tool {
+  transition: background-color 150ms ease-out;
+}
+.tool[data-on="true"] {
+  background: var(--color-control-selected);
+  color: var(--color-text-primary);
+}
+
+.caret {
+  display: inline-block;
+  width: 1.5px;
+  height: 1.1em;
+  margin: 0 -1.5px 0 1px;
+  vertical-align: text-bottom;
+  background: var(--color-text-primary);
+}
+.caret[data-blink="true"] {
+  animation: blink 1s steps(1) infinite;
+}
+
+/* The picture is one element all the way from the post to its row. */
+.picture {
+  position: absolute;
+  top: 160px;
+  left: 24px;
+  width: 392px;
+  height: 220px;
+  overflow: hidden;
+  border-radius: 8px;
+  opacity: 0;
+  transition: opacity 110ms ease-out;
+}
+.picture[data-state="slot"] {
+  opacity: 1;
+  transition: opacity 200ms ease-out 180ms;
+}
+.picture[data-state="thumb"] {
+  top: 14px;
+  left: 16px;
+  width: 44px;
+  height: 44px;
+  opacity: 1;
+  transition:
+    top 320ms cubic-bezier(0.2, 0, 0, 1) 90ms,
+    left 320ms cubic-bezier(0.2, 0, 0, 1) 90ms,
+    width 320ms cubic-bezier(0.2, 0, 0, 1) 90ms,
+    height 320ms cubic-bezier(0.2, 0, 0, 1) 90ms;
+}
+.photo {
+  transition:
+    filter 200ms ease-out,
+    opacity 200ms ease-out;
+}
+.slot {
+  transition: opacity 200ms ease-out;
+}
+.slot[data-filled="true"] {
+  opacity: 0;
+}
+
+.other {
+  opacity: 0;
+  transform: translateY(-6px);
+  filter: blur(4px);
+  transition:
+    opacity 120ms ease-out,
+    filter 120ms ease-out,
+    transform 0ms 120ms;
+}
+.other[data-on="true"] {
+  opacity: 1;
+  filter: none;
+  transform: none;
+  transition: 300ms cubic-bezier(0.23, 1, 0.32, 1) calc(420ms + var(--i) * 80ms);
+  transition-property: opacity, filter, transform;
+}
+
+/* The old state dims, the ring draws, the tick lands last. */
+.draftRing {
+  transition: opacity 120ms ease-out;
+}
+.draftRing[data-gone="true"] {
+  opacity: 0;
+}
+.liveRing,
+.liveCheck {
+  /* Slightly over a full turn, so the ring closes without a notch. */
+  stroke-dasharray: 1.1;
+  stroke-dashoffset: 1.1;
+  opacity: 0;
+}
+.liveRing {
+  rotate: -90deg;
+  transform-origin: center;
+}
+.liveRing[data-drawn="true"] {
+  stroke-dashoffset: 0;
+  opacity: 1;
+  transition:
+    stroke-dashoffset 380ms cubic-bezier(0.4, 0, 0.2, 1) 100ms,
+    opacity 0ms 100ms;
+}
+.liveCheck[data-drawn="true"] {
+  stroke-dashoffset: 0;
+  opacity: 1;
+  transition:
+    stroke-dashoffset 160ms ease-out 430ms,
+    opacity 0ms 430ms;
+}
+.word {
+  opacity: 0;
+  filter: blur(3px);
+  transition:
+    opacity 110ms ease-out,
+    filter 110ms ease-out;
+}
+.word[data-on="true"] {
+  opacity: 1;
+  filter: none;
+  transition-duration: 180ms;
+  transition-delay: 120ms;
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes arrive {
+  from {
+    opacity: 0;
+    filter: blur(4px);
+  }
+}
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .field,
+  .stage,
+  .caret {
+    animation: none;
+  }
+  .card,
+  .editor[data-on],
+  .row[data-on],
+  .picture[data-state],
+  .photo,
+  .other[data-on],
+  .draftRing,
+  .liveRing[data-drawn],
+  .liveCheck[data-drawn],
+  .word[data-on] {
+    transition: none;
+  }
+}

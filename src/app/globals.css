@@ -53,6 +53,7 @@
     @apply bg-bg-base text-text-primary font-sans antialiased;
     font-size: 13px;
     line-height: 18px;
+    text-rendering: optimizeLegibility;
   }
   button:not(:disabled) {
     cursor: pointer;

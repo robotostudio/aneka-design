@@ -1,5 +1,6 @@
 "use client";
 
+import type { ReactNode } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Icon, type IconName } from "./icon";
@@ -56,17 +57,24 @@ function Heading({ children }: { children: string }) {
   );
 }
 
-export function Sidebar() {
+function WorkspaceName() {
+  return (
+    <div className="flex grow items-center gap-2 pl-2.5 font-medium">
+      <span className="flex size-4 items-center justify-center rounded-4 bg-control-primary text-[10px] font-bold text-text-inverse">
+        A
+      </span>
+      Acme Marketing
+      <Icon name="chevron-up-down" size={14} className="text-text-secondary" />
+    </div>
+  );
+}
+
+/** The nav scrolls, so a menu opened from `workspace` must render in the top layer. */
+export function Sidebar({ workspace }: { workspace?: ReactNode }) {
   return (
     <nav className="flex w-60 shrink-0 flex-col overflow-y-auto py-2 pr-3 pl-1.5">
       <div className="flex h-8 shrink-0 items-center gap-1">
-        <div className="flex grow items-center gap-2 pl-2.5 font-medium">
-          <span className="flex size-4 items-center justify-center rounded-4 bg-control-primary text-[10px] font-bold text-text-inverse">
-            A
-          </span>
-          Acme Marketing
-          <Icon name="chevron-up-down" size={14} className="text-text-secondary" />
-        </div>
+        {workspace ?? <WorkspaceName />}
         <span className="flex size-7 items-center justify-center text-text-secondary">
           <Icon name="search" />
         </span>

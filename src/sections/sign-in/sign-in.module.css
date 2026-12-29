@@ -1,0 +1,256 @@
+.layers {
+  display: grid;
+}
+.layer {
+  grid-area: 1 / 1;
+  min-width: 0;
+  transition:
+    opacity 220ms cubic-bezier(0.23, 1, 0.32, 1),
+    transform 260ms cubic-bezier(0.23, 1, 0.32, 1),
+    filter 220ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+.layer[data-place="before"] {
+  opacity: 0;
+  filter: blur(4px);
+  transform: translateX(-8px);
+  pointer-events: none;
+}
+.layer[data-place="after"] {
+  opacity: 0;
+  filter: blur(4px);
+  transform: translateX(8px);
+  pointer-events: none;
+}
+
+/* A whole step. The old one clears to its side, then the new one comes in from the other. */
+.step {
+  grid-area: 1 / 1;
+  min-width: 0;
+  transition:
+    opacity 300ms cubic-bezier(0.23, 1, 0.32, 1) 140ms,
+    transform 300ms cubic-bezier(0.23, 1, 0.32, 1) 140ms,
+    filter 300ms cubic-bezier(0.23, 1, 0.32, 1) 140ms;
+}
+.step[data-place="before"],
+.step[data-place="after"] {
+  opacity: 0;
+  filter: blur(4px);
+  pointer-events: none;
+  transition-duration: 200ms;
+  transition-delay: 0ms;
+}
+.step[data-place="before"] {
+  transform: translateX(-24px);
+}
+.step[data-place="after"] {
+  transform: translateX(24px);
+}
+
+/* Opens downwards. The side padding leaves room for focus rings. */
+.reveal {
+  display: grid;
+  grid-template-rows: 0fr;
+  margin-inline: -4px;
+  opacity: 0;
+  transition:
+    grid-template-rows 300ms cubic-bezier(0.32, 0.72, 0, 1),
+    opacity 200ms ease-out;
+}
+.reveal > * {
+  min-height: 0;
+  overflow: hidden;
+  padding-inline: 4px;
+}
+.reveal[data-open="true"] {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+
+.dialog {
+  animation: dialog-in 150ms ease-out;
+}
+.dialog::backdrop {
+  background: rgb(0 0 0 / 50%);
+  animation: fade-in 200ms ease-out;
+}
+.menu {
+  transform-origin: top left;
+}
+.menu:popover-open {
+  animation: menu-in 120ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+.toast {
+  animation: toast-in 250ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+@keyframes dialog-in {
+  from {
+    opacity: 0;
+    filter: blur(4px);
+    transform: translateY(2px) scale(0.98);
+  }
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes menu-in {
+  from {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+}
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+.input:-webkit-autofill {
+  -webkit-text-fill-color: var(--color-text-primary);
+  caret-color: var(--color-text-primary);
+  transition: background-color 99999s;
+}
+
+.spinner {
+  animation: spin 400ms linear infinite;
+}
+@keyframes spin {
+  to {
+    rotate: 1turn;
+  }
+}
+
+.enter {
+  animation: enter 280ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+@keyframes enter {
+  from {
+    opacity: 0;
+    filter: blur(4px);
+    transform: translateX(8px);
+  }
+}
+
+.card {
+  transition:
+    transform 900ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 500ms ease-out;
+}
+.cardContent {
+  transition: opacity 600ms ease-out;
+}
+.caret {
+  animation: blink 1s steps(1) infinite;
+}
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+/* Each card's story runs once it reaches the middle. */
+.fadeUp,
+.progress,
+.uploaded,
+.uploading,
+.newRow {
+  animation-fill-mode: both;
+  animation-play-state: paused;
+  animation-timing-function: cubic-bezier(0.23, 1, 0.32, 1);
+}
+.fadeUp {
+  animation-name: fade-up;
+  animation-duration: 400ms;
+}
+.progress {
+  animation-name: progress;
+  animation-duration: 1500ms;
+  animation-delay: 700ms;
+  animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+  transform-origin: left;
+}
+.uploading {
+  animation-name: fade-out;
+  animation-duration: 250ms;
+  animation-delay: 2250ms;
+}
+.uploaded {
+  animation-name: develop;
+  animation-duration: 700ms;
+  animation-delay: 2250ms;
+}
+.newRow {
+  animation-name: new-row;
+  animation-duration: 600ms;
+  animation-delay: 1000ms;
+}
+.card[data-playing="true"] :is(.fadeUp, .progress, .uploaded, .uploading, .newRow) {
+  animation-play-state: running;
+}
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+@keyframes progress {
+  from {
+    transform: scaleX(0.04);
+  }
+}
+@keyframes fade-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes develop {
+  from {
+    opacity: 0;
+    filter: blur(8px);
+  }
+}
+@keyframes new-row {
+  from {
+    opacity: 0;
+    height: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .layer,
+  .layer[data-place] {
+    filter: none;
+    transform: none;
+    transition: opacity 150ms ease-out;
+  }
+  .step[data-place] {
+    filter: none;
+    transform: none;
+    transition: opacity 150ms ease-out;
+  }
+  .reveal,
+  .card,
+  .cardContent {
+    transition: none;
+  }
+  .dialog,
+  .menu:popover-open,
+  .toast {
+    animation-name: fade-in;
+  }
+  .enter,
+  .caret {
+    animation: none;
+  }
+  .fadeUp,
+  .progress,
+  .uploaded,
+  .uploading,
+  .newRow {
+    animation-duration: 1ms;
+    animation-delay: 0ms;
+    animation-play-state: running;
+  }
+}
