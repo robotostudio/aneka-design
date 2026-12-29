@@ -1,0 +1,64 @@
+@import "tailwindcss";
+
+/* Token names and values match the Paper file. Change both together. */
+@theme {
+  --color-bg-base: #121110;
+  --color-bg-primary: #171615;
+  --color-bg-secondary: #1e1d1c;
+  --color-bg-tertiary: #272625;
+  --color-bg-quaternary: #31302e;
+  --color-border-gray: #2e2d2b;
+  --color-fill-quaternary: #232221;
+  --color-fill-tertiary: #5a5855;
+  --color-control-bg: #252423;
+  --color-control-selected: #383735;
+  --color-control-primary: #f5f4f2;
+  --color-text-primary: #ecebe9;
+  --color-text-secondary: #aaa8a5;
+  --color-text-tertiary: #898784;
+  --color-text-inverse: #0f0e0d;
+  --color-text-link: #54a2ff;
+  --color-green-base: oklch(79.2% 0.209 151.7);
+  --color-green-muted-fill: oklch(26.6% 0.065 152.9 / 70%);
+  --color-green-border: oklch(39.3% 0.095 152.5 / 40%);
+  --color-blue-base: oklch(70.7% 0.165 254.6);
+  --color-blue-muted-fill: oklch(28.2% 0.091 267.9 / 70%);
+  --color-blue-border: oklch(36% 0.14 260);
+  --color-amber-base: oklch(82.8% 0.189 84.4);
+  --color-amber-muted-fill: oklch(27.9% 0.077 45.6 / 70%);
+  --color-amber-border: oklch(41.4% 0.112 45.9 / 20%);
+  --color-red-base: oklch(70.4% 0.191 22.2);
+  --color-red-muted-fill: oklch(25.8% 0.092 26 / 70%);
+  --color-red-border: oklch(39.6% 0.141 25.7 / 20%);
+  /* Palermo's medium is 450. Paper shows 500 because its Inter is static. */
+  --font-weight-medium: 450;
+  --radius-4: 4px;
+  --radius-6: 6px;
+  --radius-8: 8px;
+  --radius-12: 12px;
+  --radius-16: 16px;
+  --shadow-ring: 0 0 0 1px #d6d5d41f;
+  --shadow-popover: 0 12px 32px 0 #00000066, 0 0 0 1px #d6d5d41f;
+}
+
+@theme inline {
+  --font-sans: var(--font-inter);
+}
+
+@layer base {
+  html {
+    color-scheme: dark;
+  }
+  body {
+    @apply bg-bg-base text-text-primary font-sans antialiased;
+    font-size: 13px;
+    line-height: 18px;
+  }
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-text-tertiary);
+    outline-offset: 1px;
+  }
+}
