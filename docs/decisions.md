@@ -1,0 +1,30 @@
+# Decisions
+
+Decisions by the user that apply across sections. Newest at the bottom of each list. Add the date and section.
+
+## Product
+
+- Aneka is a separate product for now, not a tab inside Profound. (28 Dec)
+- Follow Profound's design system and product patterns. (28 Dec)
+- Demo scope comes from the January 6 milestone in Linear. Publishing, scheduling, review, history and preview have no demo ticket. (28 Dec)
+- Leave tech lead questions out of reports. (28 Dec)
+
+## Look
+
+- Dark is the default. (28 Dec)
+
+## Sign in
+
+- One step at a time: email first, then password. (28 Dec)
+- The right-hand panel (dot field, one bright card, dimmed cards either side) is locked. (28 Dec)
+
+## Sidebar
+
+- Posts comes first, above Pages. (28 Dec)
+- Trash is in the sidebar. (28 Dec)
+- The environment switch in the footer is fine for now, to be iterated on later. (28 Dec)
+
+## How we work
+
+- The Paper screens are a first pass by an agent. Each section gets proper research, ideas and iterations with the user. (29 Dec)
+- Code and Paper together, back and forth, with one session per section. (29 Dec)
