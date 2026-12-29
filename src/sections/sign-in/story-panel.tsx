@@ -22,21 +22,23 @@ const photo = (id: number, width: number, height: number) =>
   `https://picsum.photos/id/${id}/${width}/${height}`;
 const cover = photo(637, 1176, 660);
 
+/** From the real list, newest first. Ones with titles short enough to fit. */
 const others = [
-  { title: "What changed in December", by: "Priya Nair", when: "1h ago", image: photo(452, 132, 132) },
-  { title: "A guide to onboarding", by: "Jonas Weber", when: "3h ago", image: photo(534, 132, 132) },
-  { title: "Meet the Lisbon team", by: "Amara Osei", when: "1d ago", image: photo(164, 132, 132) },
-  { title: "How Northwind cut its launch time", by: "You", when: "2d ago", image: photo(299, 132, 132) },
+  { title: "What changed in December", by: "Priya Nair", when: "1h ago", image: photo(403, 132, 132), live: true },
+  { title: "Meet the Lisbon team", by: "Jonas Weber", when: "2d ago", image: photo(164, 132, 132), live: true },
+  { title: "Why we stopped counting seats", by: "Lena Fischer", when: "3d ago", image: photo(431, 132, 132), live: false },
+  { title: "Writing for people who skim", by: "Amara Obi", when: "4d ago", image: photo(445, 132, 132), live: true },
 ];
 
 function Status({ published }: { published: boolean }) {
   return (
-    <span className="relative flex items-center gap-1.5 text-text-secondary">
-      {/* Palermo's circle-dashed and check-circle, split up so each part can draw itself. */}
-      <svg aria-hidden viewBox="0 0 24 24" fill="none" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" className="size-4 shrink-0">
-        <circle cx={12} cy={12} r={9} strokeDasharray="3 4" className={`stroke-text-tertiary ${s.draftRing}`} data-gone={published} />
-        <circle cx={12} cy={12} r={9} pathLength={1} className={`stroke-green-base ${s.liveRing}`} data-drawn={published} />
-        <path d="M8.5 13L10.5 15L15 9.5" pathLength={1} className={`stroke-green-base ${s.liveCheck}`} data-drawn={published} />
+    <span className="flex w-24 shrink-0 items-center gap-1.5 text-text-secondary">
+      {/* The marks from the real posts list, split up so each part can draw itself. */}
+      <svg aria-hidden viewBox="0 0 16 16" fill="none" strokeLinecap="round" strokeLinejoin="round" className="size-4 shrink-0">
+        <circle cx={8} cy={8} r={6} strokeWidth={1.333} strokeDasharray="2 2.667" className={`stroke-text-secondary ${s.draftRing}`} data-gone={published} />
+        <circle cx={8} cy={8} r={6} strokeWidth={1.5} pathLength={1} className={`stroke-green-base ${s.liveRing}`} data-drawn={published} />
+        <circle cx={8} cy={8} r={6.75} className={`fill-green-base ${s.liveFill}`} data-drawn={published} />
+        <path d="M4.8 8.25L7.05 10.5L11.2 5.7" strokeWidth={1.75} pathLength={1} className={`stroke-text-inverse ${s.liveCheck}`} data-drawn={published} />
       </svg>
       <span className="grid">
         <span className={`${s.word} col-start-1 row-start-1`} data-on={!published}>
@@ -145,10 +147,10 @@ export function StoryPanel({ quiet }: { quiet: boolean }) {
             <span className={`absolute inset-0 rounded-[inherit] border border-dashed border-fill-tertiary ${s.slot}`} data-filled={!!upload && upload > 0.15} />
           </div>
 
-          <div className={`absolute inset-x-0 top-0 flex h-18 items-center gap-3 pr-4 pl-18 ${s.row}`} data-on={listed}>
-            <div className="min-w-0 grow">
+          <div className={`absolute inset-x-0 top-0 flex h-18 items-center gap-4 pr-4 pl-19 ${s.row}`} data-on={listed}>
+            <div className="flex min-w-0 grow flex-col gap-1">
               <p className="truncate font-medium">How we price for teams</p>
-              <p className="mt-0.5 text-text-secondary">You · Just now</p>
+              <p className="text-text-secondary">You · Just now</p>
             </div>
             <Status published={published} />
           </div>
@@ -160,21 +162,21 @@ export function StoryPanel({ quiet }: { quiet: boolean }) {
             data-on={listed}
             style={{ "--i": i } as React.CSSProperties}
             // Solid underneath, so no dots show through the dimmed row.
-            className={`mt-2 rounded-12 bg-bg-secondary ${s.other}`}
+            className={`bg-bg-secondary ${s.other}`}
           >
             <div
-              className="flex h-18 items-center gap-3 rounded-12 bg-bg-base px-4 shadow-ring"
-              style={{ opacity: [0.55, 0.36, 0.2, 0.09][i] }}
+              className="flex h-18 items-center gap-4 px-4"
+              style={{ opacity: [0.6, 0.4, 0.23, 0.1][i] }}
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={post.image} alt="" className="size-11 rounded-8 bg-bg-tertiary object-cover" />
-              <div className="min-w-0 grow">
+              <img src={post.image} alt="" className="size-11 shrink-0 rounded-[10px] object-cover shadow-ring" />
+              <div className="flex min-w-0 grow flex-col gap-1">
                 <p className="truncate font-medium">{post.title}</p>
-                <p className="mt-0.5 text-text-secondary">
+                <p className="text-text-secondary">
                   {post.by} · {post.when}
                 </p>
               </div>
-              <Status published={i !== 1} />
+              <Status published={post.live} />
             </div>
           </div>
         ))}

@@ -66,4 +66,4 @@ To demo: any email and any password work. The password `wrong` shows the error, 
 - No step marks under the card. They read as a carousel control and didn't blend with the dots, so the user had them removed. Hovering the card holds the story. Typing a password lets it finish its beat and stop. Reduced motion shows the finished list.
 - The dots follow Profound's measured grid: even, dim, no glow.
 - Signing in opens the card out into the app with a browser view transition (`open-app.ts`). Without support it just goes there.
-- Rows and statuses are stand-ins until Posts designs the real row. Photos come from Lorem Picsum, so the page needs the internet.
+- The rows match the real list (`src/sections/posts/row.tsx`): spacing, titles, photos and status marks. If that row changes, change the panel too. Photos come from Lorem Picsum, so the page needs the internet.
