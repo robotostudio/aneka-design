@@ -1,12 +1,16 @@
 import Link from "next/link";
+import { FeedbackToolbarSwitch } from "@/components/feedback-toolbar";
 import { sections } from "@/lib/sections";
 
 export default function IndexPage() {
   return (
     <main className="mx-auto flex max-w-180 flex-col gap-10 px-6 py-20">
-      <h1 className="text-[18px] leading-6 font-semibold tracking-[-0.014em]">
-        Aneka, January 6 demo
-      </h1>
+      <div className="flex items-baseline justify-between gap-6">
+        <h1 className="text-[18px] leading-6 font-semibold tracking-[-0.014em]">
+          Aneka, January 6 demo
+        </h1>
+        <FeedbackToolbarSwitch />
+      </div>
       {sections.map((section) => (
         <section key={section.id} className="flex flex-col gap-3">
           <div className="flex items-baseline justify-between gap-6">
