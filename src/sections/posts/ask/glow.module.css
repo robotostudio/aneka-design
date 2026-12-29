@@ -1,0 +1,117 @@
+/* Profound's composer light, value for value: "working" while it thinks, then "success" once when it's done. */
+.glow,
+.face,
+.success {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+}
+.glow,
+.success {
+  --blue: var(--color-blue-base);
+  z-index: -2;
+}
+/* The bar's own surface covers the light, so only what spills over the edge shows. */
+.face {
+  z-index: -1;
+  background: var(--color-bg-secondary);
+}
+.glow {
+  --spectrum: linear-gradient(
+    90deg,
+    var(--blue) 0%,
+    var(--blue) 5%,
+    color-mix(in oklch, var(--blue) 72%, var(--color-bg-base)) 16%,
+    color-mix(in oklch, var(--blue) 28%, var(--color-bg-base)) 22%,
+    color-mix(in oklch, var(--blue) 90%, var(--color-bg-base)) 34%,
+    color-mix(in oklch, var(--blue) 18%, var(--color-bg-base)) 44%,
+    var(--color-bg-base) 50%,
+    color-mix(in oklch, var(--blue) 40%, var(--color-bg-base)) 55%,
+    var(--blue) 62%,
+    color-mix(in oklch, var(--blue) 55%, var(--color-bg-base)) 78%,
+    color-mix(in oklch, var(--blue) 12%, var(--color-bg-base)) 86%,
+    var(--blue) 100%
+  );
+  visibility: hidden;
+  opacity: 0;
+  transition:
+    opacity 280ms ease-out,
+    visibility 0s 280ms;
+}
+.glow[data-on] {
+  visibility: visible;
+  opacity: 1;
+  transition: opacity 280ms ease-out;
+}
+.beam {
+  position: absolute;
+  top: 0.58rem;
+  overflow: clip;
+  transform: translateY(-50%);
+}
+.beam::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 400%;
+  background-image: var(--spectrum);
+  background-size: 50% 100%;
+  animation: shift linear infinite paused;
+  animation-duration: inherit;
+  animation-delay: inherit;
+}
+.glow[data-on] .beam::before {
+  animation-play-state: running;
+}
+.beam:nth-child(1) {
+  right: 4px;
+  left: 4px;
+  height: 0.7rem;
+  opacity: 0.26;
+  filter: blur(0.75rem);
+  animation-duration: 6s;
+}
+.beam:nth-child(2) {
+  right: 12%;
+  left: 8%;
+  height: 1rem;
+  opacity: 0.4;
+  filter: blur(0.65rem);
+  animation-duration: 4.4s;
+  animation-delay: -1.4s;
+}
+.beam:nth-child(3) {
+  right: 7%;
+  left: 38%;
+  height: 0.45rem;
+  opacity: 0.36;
+  filter: blur(0.5rem);
+  animation-duration: 7s;
+  animation-delay: -3s;
+}
+.success {
+  opacity: 0;
+  box-shadow:
+    0 0 10px 2px color-mix(in oklch, var(--blue) 22%, transparent),
+    0 3px 18px 3px color-mix(in oklch, var(--blue) 12%, transparent);
+  animation: success 1.2s ease-in-out forwards;
+}
+@keyframes shift {
+  to {
+    transform: translate(-50%);
+  }
+}
+@keyframes success {
+  20% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .beam::before {
+    animation: none;
+  }
+}

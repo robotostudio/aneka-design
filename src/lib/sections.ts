@@ -22,7 +22,33 @@ export const sections: Section[] = [
     title: "Posts",
     href: "/posts",
     scope: "App shell, sidebar, empty workspace, posts list",
-    iterations: [],
+    iterations: [
+      {
+        name: "Ask bar with suggestions",
+        href: "/lab/posts/ask",
+        note: "The pick, now on Posts. Offers things to ask, after Cosmos's search",
+      },
+      {
+        name: "Plain Ask bar",
+        href: "/lab/posts/ask-plain",
+        note: "Profound's bar as it is, before suggestions",
+      },
+      {
+        name: "A, one row on top",
+        href: "/lab/posts/one-row",
+        note: "Tabs and filters share a row. Not picked: two rows work better",
+      },
+      {
+        name: "B. Compact",
+        href: "/lab/posts/compact",
+        note: "One line a post, with columns to scan",
+      },
+      {
+        name: "A. Library, with states to try",
+        href: "/lab/posts/library",
+        note: "The pick, plus empty, loading, failed and 2,000 posts",
+      },
+    ],
   },
   {
     id: "write",

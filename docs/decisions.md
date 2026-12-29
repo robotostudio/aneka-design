@@ -8,21 +8,32 @@ Decisions by the user that apply across sections. Newest at the bottom of each l
 - Follow Profound's design system and product patterns. (28 Dec)
 - Demo scope comes from the January 6 milestone in Linear. Publishing, scheduling, review, history and preview have no demo ticket. (28 Dec)
 - Leave tech lead questions out of reports. (28 Dec)
+- The demo opens on a full workspace, not an empty one. (29 Dec, Posts)
 
 ## Look
 
 - Dark is the default. (28 Dec)
+- The sample workspace is Roboto Studio, with its R mark, robotostudio.com addresses and logo in Media. Use it wherever sample content needs a company, and keep it subtle. Name and domain come from `src/lib/workspace.ts`. (29 Dec)
 
 ## Sign in
 
 - One step at a time: email first, then password. (28 Dec)
 - The right-hand panel (dot field, one bright card, dimmed cards either side) is locked. (28 Dec)
 
+## Posts
+
+- The list is version A: Profound's library rows, with tabs and filters on two rows, and a grid view. It's live at `/posts`. (29 Dec)
+- Live posts have to stand out. Published has a green icon, and nothing else on a row is green. (29 Dec)
+- Posts has Profound's Ask AI Marketer bar, with one or two hardcoded scenarios. It keeps their name for it. (29 Dec)
+- The Ask bar is the version with suggestions: Cosmos's shimmer and suggestion panel, and Profound's blue light while it works and when it's done. It's live at `/posts`. (29 Dec)
+- The Ask bar can publish a post, and always asks first: "publish @title", then a Publish button. (29 Dec)
+
 ## Sidebar
 
 - Posts comes first, above Pages. (28 Dec)
 - Trash is in the sidebar. (28 Dec)
 - The environment switch in the footer is fine for now, to be iterated on later. (28 Dec)
+- The top stays calm: no divider under New post, and room around it. Lines between groups show only when collapsed, as on Profound. (29 Dec)
 
 ## How we work
 

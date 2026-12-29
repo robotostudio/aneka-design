@@ -1,0 +1,65 @@
+.nav {
+  width: 240px;
+  padding-right: 12px;
+}
+.nav[data-collapsed] {
+  width: 60px;
+  padding-right: 17px;
+  padding-left: 11px;
+}
+.nav[data-moving] {
+  transition:
+    width 300ms cubic-bezier(0.2, 0, 0, 1),
+    padding 300ms cubic-bezier(0.2, 0, 0, 1);
+}
+/* Only shown when collapsed. Wider than the icons, as on Profound. */
+.line {
+  flex-shrink: 0;
+  margin: 12px -5px;
+}
+.fold {
+  display: grid;
+  flex-shrink: 0;
+  grid-template-rows: 0fr;
+  visibility: hidden;
+}
+.fold[data-open] {
+  grid-template-rows: 1fr;
+  visibility: visible;
+}
+.fold > div {
+  min-height: 0;
+  overflow: hidden;
+}
+.nav[data-moving] .fold {
+  transition: grid-template-rows 300ms cubic-bezier(0.2, 0, 0, 1);
+}
+.label {
+  white-space: nowrap;
+}
+.nav[data-moving] .label {
+  animation: label-in 200ms 80ms ease-out backwards;
+}
+.nav[data-collapsed] .label {
+  visibility: hidden;
+  opacity: 0;
+  animation: none;
+}
+.nav[data-moving][data-collapsed] .label {
+  transition:
+    opacity 100ms ease-out,
+    visibility 0s 100ms;
+}
+@keyframes label-in {
+  from {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nav[data-moving],
+  .nav[data-moving] .fold,
+  .nav[data-moving] .label {
+    transition: none;
+    animation: none;
+  }
+}
