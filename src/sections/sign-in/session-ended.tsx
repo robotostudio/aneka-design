@@ -8,6 +8,7 @@ import { Dialog } from "./dialog";
 import { FieldError, Label, Layers, LockedEmail, PasswordBox, Spinner } from "./parts";
 import { account, resetSession, setSession, useSession } from "./session";
 import s from "./sign-in.module.css";
+import { isRight } from "./use-sign-in";
 
 const CHECK_MS = 700;
 const TOAST_MS = 3500;
@@ -82,7 +83,7 @@ function SignInAgain({ unsaved, onBack }: { unsaved: number; onBack: () => void 
     setError(undefined);
     setChecking(true);
     timer.current = setTimeout(() => {
-      if (password === "wrong") return fail("That password isn’t right. Try again.");
+      if (!isRight(password)) return fail("That password isn’t right. Try again.");
       onBack();
     }, CHECK_MS);
   }

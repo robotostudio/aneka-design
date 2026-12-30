@@ -44,7 +44,7 @@ Not picked, kept in the lab:
 - **Stack** (`/lab/sign-in/stack`): the email stays and the password opens beneath it.
 - **Swap in place** (`/lab/sign-in/swap`): the password takes the email's spot, button beside it.
 
-To demo: any email and any password work. The password `wrong` shows the error, and three in a row locks it for 20 seconds. Nothing typed is stored or sent.
+To demo: any email works, and any password of 8 characters or more. A shorter one, such as `wrong`, shows the error, and three in a row locks it for 20 seconds. Nothing typed is stored or sent.
 
 **Picked: New password** (29 Dec), at `/sign-in/new-password`, with `/sign-in/reset-email` and `/sign-in/link-expired`. Start at `/sign-in`, then Forgot password, Open email, and the link. It looks like sign-in's password step. One line under the field is the hint, the tick and the error. The button confirms the save, then goes to Posts. An expired link offers a new one.
 
@@ -61,7 +61,7 @@ To demo: any email and any password work. The password `wrong` shows the error, 
 **Picked: Panel, one post, start to finish** (29 Dec), on every main sign-in screen. Direction 8.3 from the taste research, with the ending of 8.2. The earlier three cards are at `/lab/sign-in/cards`.
 
 - One card, one post. It's written, gets a picture, and folds into the first row of the posts list. The page keeps its size until the fold, the top edge never moves, and the picture becomes the row's thumbnail.
-- `story-script.ts` is the whole timeline, about 18 seconds. Change words and timing there.
+- `story-script.ts` is the whole timeline, about 13 seconds. The user found 18 too slow. Change words and timing there.
 - No step marks under the card. They read as a carousel control and didn't blend with the dots, so the user had them removed. Hovering the card holds the story. Typing a password lets it finish its beat and stop. Reduced motion shows the finished list.
 - The dots follow Profound's measured grid: even, dim, no glow.
 - Signing in opens the card out into the app with a browser view transition (`open-app.ts`). Without support it just goes there.

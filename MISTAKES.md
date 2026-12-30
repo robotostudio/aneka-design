@@ -41,6 +41,7 @@ Newest first.
 
 ## UI bugs
 
+- **30 Dec, Sign in. The Caps Lock note vanished with 1Password on, or after switching apps.** I'd tested it with made-up key presses in a clean browser, and the user never saw it. → Test with real key presses, and think through a password manager and leaving the window.
 - **29 Dec, Media. Dropped files uploaded twice.** The upload started inside a `setState` updater, and React runs those twice in development. → Do the work first, then set state with the result.
 - **29 Dec, Media. An opening animation never ran.** The image had no size until its file loaded, so there was nothing to animate from. → Give media its size up front, and freeze an animation partway to see that it plays.
 - **30 Dec, Posts. A sample post jumped above one you'd just written, after a reload.** Samples keep their age, so one that's always "just now" beat a real post a minute old. I'd checked that dates stay fresh, and that my own post kept its time, but only with one from hours ago. → When something is worked out again on every load, test it against something made a moment before the reload.

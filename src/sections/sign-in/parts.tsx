@@ -92,7 +92,8 @@ function useCapsLock() {
   const [on, setOn] = useState(false);
   useEffect(() => {
     const read = (event: Event) => {
-      // Autofill sends key events without this.
+      // Password managers send made-up key presses, which always say it's off.
+      if (!event.isTrusted) return;
       if (event instanceof KeyboardEvent || event instanceof MouseEvent) setOn(event.getModifierState("CapsLock"));
     };
     const types = ["keydown", "keyup", "mousedown"];
@@ -124,7 +125,10 @@ export function PasswordBox({
       onFocus={() => setFocused(true)}
       // A field that's focused as the page loads sends no focus event we can hear.
       onKeyDown={() => setFocused(true)}
-      onBlur={() => setFocused(false)}
+      onBlur={(event) => {
+        // Going to another app blurs the field too, but it's still the one in use.
+        if (!event.currentTarget.contains(document.activeElement)) setFocused(false);
+      }}
     >
       <div className={`${box} bg-bg-secondary`}>
         <input
