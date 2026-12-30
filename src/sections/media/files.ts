@@ -18,6 +18,16 @@ export async function saveFile(id: string, file: Blob) {
   }
 }
 
+/** For files that were cancelled or refused, so they don't fill up the browser. */
+export async function dropFiles(ids: string[]) {
+  try {
+    const store = (await open()).transaction("files", "readwrite").objectStore("files");
+    for (const id of ids) store.delete(id);
+  } catch {
+    // Nothing was kept.
+  }
+}
+
 export async function readFiles() {
   const files = new Map<string, Blob>();
   try {

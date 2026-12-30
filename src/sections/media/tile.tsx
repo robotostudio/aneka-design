@@ -147,11 +147,30 @@ export type TileProps = {
   current: boolean;
   leaving: boolean;
   menu: MenuItem[];
+  /** Describes this one straight away. Without it, the tile only says that it needs it. */
+  onDescribe?: () => void;
   onOpen: () => void;
   onFocus: () => void;
 };
 
-function OpenButton({ item, current, onOpen, onFocus, children }: Omit<TileProps, "query" | "leaving" | "menu"> & { children: ReactNode }) {
+/** One line under the title. When something can be done about it, the line does it. */
+function Line({ item, query, by, current, onDescribe }: Pick<TileProps, "item" | "query" | "current" | "onDescribe"> & { by?: boolean }) {
+  if (!onDescribe || !needsAlt(item) || item.suggesting || foundIn(item, query)) return <Meta item={item} query={query} by={by} />;
+  return (
+    <button
+      type="button"
+      tabIndex={current ? 0 : -1}
+      aria-label={`Describe ${item.title}`}
+      onClick={onDescribe}
+      className="relative z-10 -mx-1.5 flex items-center gap-1.5 rounded-6 px-1.5 text-text-secondary hover:bg-bg-quaternary hover:text-text-primary"
+    >
+      <span className="size-1.5 shrink-0 rounded-full bg-amber-base" />
+      Describe
+    </button>
+  );
+}
+
+function OpenButton({ item, current, onOpen, onFocus, children }: Omit<TileProps, "query" | "leaving" | "menu" | "onDescribe"> & { children: ReactNode }) {
   return (
     <button
       type="button"
@@ -169,14 +188,18 @@ function OpenButton({ item, current, onOpen, onFocus, children }: Omit<TileProps
 
 const more = "relative flex size-7 shrink-0 items-center justify-center rounded-8 text-[#75736f] hover:bg-bg-quaternary hover:text-text-primary";
 
-function Actions({ item, menu, current }: Pick<TileProps, "item" | "menu" | "current">) {
+/** Out of sight until you point at the tile, reach it with the keyboard, or open the menu. Touch screens can't point, so it stays. */
+const hidden =
+  "pointer-fine:opacity-0 group-hover:opacity-100 group-has-focus-visible:opacity-100 group-has-[:popover-open]:opacity-100";
+
+function Actions({ item, menu, current, quiet = false }: Pick<TileProps, "item" | "menu" | "current"> & { quiet?: boolean }) {
   if (item.upload)
     return (
       <button
         type="button"
         tabIndex={current ? 0 : -1}
         aria-label={`${stopped(item) ? "Remove" : "Cancel"} ${item.name}`}
-        title={stopped(item) ? "Remove" : "Cancel"}
+        data-tip={stopped(item) ? "Remove" : "Cancel"}
         onClick={() => dismiss([item.id])}
         className={more}
       >
@@ -184,7 +207,7 @@ function Actions({ item, menu, current }: Pick<TileProps, "item" | "menu" | "cur
       </button>
     );
   return (
-    <Menu label={`Actions for ${item.title}`} items={menu} tabIndex={current ? 0 : -1} className={more}>
+    <Menu label={`Actions for ${item.title}`} items={menu} tabIndex={current ? 0 : -1} className={`${more} ${quiet ? hidden : ""}`}>
       <Icon name="ellipsis" />
     </Menu>
   );
@@ -196,7 +219,7 @@ export function Tile(props: TileProps) {
     <li
       data-flip={item.id}
       {...hoverPlay}
-      className={`relative overflow-hidden rounded-12 shadow-ring hover:bg-bg-secondary ${leaving ? s.leaving : ""}`}
+      className={`group relative overflow-hidden rounded-12 shadow-ring hover:bg-bg-secondary ${leaving ? s.leaving : ""}`}
     >
       <Cover item={item} />
       <div className="flex flex-col gap-1 px-4 pt-3 pb-4">
@@ -204,10 +227,10 @@ export function Tile(props: TileProps) {
           <OpenButton {...props}>
             <span className="line-clamp-1 break-all">{item.title}</span>
           </OpenButton>
-          <Actions {...props} />
+          <Actions {...props} quiet />
         </div>
         <div className="truncate text-text-secondary">
-          <Meta item={item} query={query} />
+          <Line {...props} />
         </div>
       </div>
     </li>
@@ -233,7 +256,7 @@ export function Row(props: TileProps) {
           </OpenButton>
         </div>
         <div className="truncate text-text-secondary">
-          {item.upload && "reason" in item.upload ? item.upload.reason : <Meta item={item} query={query} by />}
+          {item.upload && "reason" in item.upload ? item.upload.reason : <Line {...props} by />}
         </div>
       </div>
       <div className="relative z-10">

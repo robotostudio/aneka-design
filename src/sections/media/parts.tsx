@@ -1,9 +1,10 @@
 "use client";
 
-import { useId, useRef, type KeyboardEvent, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { Icon, type IconName } from "@/components/icon";
+import { onPressAway } from "@/lib/press-away";
 
-export type MenuItem = { label: string; icon?: IconName; checked?: boolean; danger?: boolean; run: () => void };
+export type MenuItem = { label: string; icon?: IconName; checked?: boolean; danger?: boolean; /** The key that does the same from the grid. */ keys?: string; run: () => void };
 
 /**
  * Palermo's dropdown: 12px corners, 4px padding, 34px rows, no enter animation.
@@ -25,6 +26,15 @@ export function Menu({
   const id = useId();
   const button = useRef<HTMLButtonElement>(null);
   const menu = useRef<HTMLDivElement>(null);
+  const [open, setOpen] = useState(false);
+  // A click outside only closes it. It doesn't also open the picture underneath.
+  useEffect(() => {
+    if (!open) return;
+    return onPressAway([menu.current, button.current], () => {
+      menu.current?.hidePopover();
+      button.current?.focus({ preventScroll: true });
+    });
+  }, [open]);
 
   function place() {
     const at = button.current!.getBoundingClientRect();
@@ -67,7 +77,10 @@ export function Menu({
         role="menu"
         aria-label={label}
         onBeforeToggle={(event) => event.newState === "open" && place()}
-        onToggle={(event) => event.newState === "open" && menu.current?.querySelector("button")?.focus()}
+        onToggle={(event) => {
+          setOpen(event.newState === "open");
+          if (event.newState === "open") menu.current?.querySelector("button")?.focus();
+        }}
         onKeyDown={onKeyDown}
         className="fixed inset-auto m-0 w-44 rounded-12 bg-bg-primary p-1 text-text-primary shadow-menu"
       >
@@ -86,6 +99,7 @@ export function Menu({
             {item.icon && <Icon name={item.icon} />}
             <span className="grow">{item.label}</span>
             {item.checked && <Icon name="check" className="text-text-tertiary" />}
+            {item.keys && <kbd className="font-sans font-normal text-text-tertiary">{item.keys}</kbd>}
           </button>
         ))}
       </div>

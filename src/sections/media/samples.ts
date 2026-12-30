@@ -1,10 +1,7 @@
 import type { Incoming, MediaItem } from "./store";
 
-/** Photos from Lorem Picsum. Their file names and descriptions are ours. */
-const photo = (id: number, width: number, height: number) => {
-  const at = (w: number) => `https://picsum.photos/id/${id}/${w}/${Math.round((w * height) / width)}`;
-  return { src: at(1600), thumb: at(640), width, height };
-};
+/** Photos from Unsplash, saved in public/samples so the demo works without internet. File names and descriptions are ours. */
+const photo = (id: number, width: number, height: number) => ({ src: `/samples/${id}-1600.webp`, thumb: `/samples/${id}-640.webp`, width, height });
 
 /** The Roboto wordmark, from robotostudio.com. */
 const wordmark =
@@ -26,7 +23,7 @@ const list: Sample[] = [
   { name: "desk-research.jpg", title: "Desk research", ...photo(20, 3670, 2462), size: 3.8 * MB, by: "You", ago: 300, alt: "An open magazine, pencils, a phone and a keyboard spread across a desk" },
   { name: "customer-northwind-crowd.jpg", title: "Northwind launch night", ...photo(452, 4096, 2722), size: 4.4 * MB, by: "Priya Nair", ago: day, alt: "A concert crowd with raised hands, lit blue and green from the stage", caption: "Northwind's launch party sold out in a day" },
   { name: "studio-desk.jpg", title: "Studio desk", ...photo(534, 4000, 3000), size: 5.2 * MB, by: "Priya Nair", ago: 1.2 * day, suggestion: "A wooden desk with a leather folder, beside an orange chair" },
-  { name: "flower-opening.mp4", title: "Flower opening", kind: "video", src: "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4", thumb: "", width: 960, height: 540, duration: 5, size: 1.1 * MB, by: "You", ago: 2 * day, alt: "A red flower opening in fast motion" },
+  { name: "flower-opening.mp4", title: "Flower opening", kind: "video", src: "/samples/flower.mp4", thumb: "", width: 960, height: 540, duration: 5, size: 1.1 * MB, by: "You", ago: 2 * day, alt: "A red flower opening in fast motion" },
   { name: "roboto-logo-light.png", title: "Roboto logo, light", src: logo("#f5f4f2"), thumb: logo("#f5f4f2"), width: 1440, height: 480, size: 0.04 * MB, by: "Jonas Weber", ago: 3 * day, alt: "Roboto" },
   { name: "laptop-and-notes.jpg", title: "Laptop and notes", ...photo(180, 2400, 1600), size: 1.7 * MB, by: "You", ago: 4 * day, alt: "A laptop beside an open notebook with a pen on it" },
   { name: "office-new-york.jpg", title: "New York office", ...photo(299, 5000, 3288), size: 7.9 * MB, by: "Jonas Weber", ago: 5 * day, alt: "A New York street lined with old brick buildings, with a glass tower at the far end" },

@@ -155,6 +155,22 @@ export const sections: Section[] = [
     title: "Media",
     href: "/media",
     scope: "Library, upload, file details, picker inside a post",
-    iterations: [],
+    iterations: [
+      {
+        name: "Library with the AI bar",
+        href: "/lab/media/ask",
+        note: "The pick, with controls for trying states",
+      },
+      {
+        name: "Library",
+        href: "/lab/media/library",
+        note: "Profound's Artifacts, plus uploads on the tile and suggested alt text",
+      },
+      {
+        name: "Picker",
+        href: "/lab/media/picker",
+        note: "Choosing or uploading files from inside a post",
+      },
+    ],
   },
 ];
