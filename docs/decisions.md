@@ -27,6 +27,7 @@ Decisions by the user that apply across sections. Newest at the bottom of each l
 - Posts has Profound's Ask AI Marketer bar, with one or two hardcoded scenarios. It keeps their name for it. (29 Dec)
 - The Ask bar is the version with suggestions: Cosmos's shimmer and suggestion panel, and Profound's blue light while it works and when it's done. It's live at `/posts`. (29 Dec)
 - The Ask bar can publish a post, and always asks first: "publish @title", then a Publish button. (29 Dec)
+- The AI Marketer bar from Posts is the default on every page that has one, Write included. Use `Composer` in `src/sections/posts/ask/composer.tsx`, and don't rebuild it from Profound's. (30 Dec)
 - "No posts yet" is a typewriter you can use: type a title, pull the page out and it becomes the post. It keeps Profound's 13px heading, and it's live at `/posts`. (30 Dec)
 
 ## Write

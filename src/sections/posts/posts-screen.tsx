@@ -463,7 +463,7 @@ export function PostsScreen({
         <div className={`mx-auto flex w-full max-w-[1188px] grow flex-col px-6 pb-24 ${oneRow ? "" : "pt-6"}`}>{body}</div>
       </div>
 
-      <div className="pointer-events-none fixed right-1.5 bottom-6.5 left-(--panel-left) z-40 flex flex-col items-center gap-2">
+      <div className="pointer-events-none fixed right-1.5 bottom-6.5 left-(--panel-left) z-40 flex flex-col items-center gap-2 px-6">
         <div role="status">
           {toast && (
             <div

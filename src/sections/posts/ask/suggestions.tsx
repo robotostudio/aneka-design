@@ -130,6 +130,14 @@ function Words({ text, match }: Pick<Row, "text" | "match">) {
   );
 }
 
+/** Your recent posts, to ask about. */
+export const PostShelf = ({ posts, onMention }: { posts: Post[]; onMention: (post: Post) => void }) => (
+  <>
+    <p className="flex h-9 items-end px-4 pb-1.5 text-[12px] leading-4 text-text-tertiary">Ask about a post</p>
+    <Posts posts={titled(posts).slice(0, 10)} onMention={onMention} />
+  </>
+);
+
 /** Fades whichever edge has more behind it. */
 function Posts({ posts, onMention }: { posts: Post[]; onMention: (post: Post) => void }) {
   const [edge, setEdge] = useState({ left: false, right: true });
@@ -163,17 +171,16 @@ function Posts({ posts, onMention }: { posts: Post[]; onMention: (post: Post) =>
 
 /**
  * One panel for everything the bar offers: ideas, completions, posts and skills.
- * It sits above the field, so the best match is at the bottom, nearest the cursor. Posts are at the top,
+ * It sits above the field, so the best match is at the bottom, nearest the cursor. The shelf is at the top,
  * so when they fold away nothing below them moves.
  */
 export function Suggestions({
   id,
   open,
   over,
-  posts,
+  shelf,
   active,
   onActive,
-  onMention,
   ...now
 }: {
   id: string;
@@ -184,12 +191,12 @@ export function Suggestions({
   rows: Row[];
   /** Said when there are no rows. */
   none?: string;
-  /** Recent posts show while the field is empty. */
+  /** The shelf shows while the field is empty. */
   recent: boolean;
-  posts: Post[];
+  /** Something to pick from above the ideas, such as recent posts. */
+  shelf?: ReactNode;
   active: number;
   onActive: (index: number) => void;
-  onMention: (post: Post) => void;
 }) {
   // While it fades away it keeps what it was showing, so nothing changes on the way out.
   const signature = `${now.rows.map((row) => row.key + row.match).join()}|${now.recent}|${now.none}`;
@@ -217,10 +224,7 @@ export function Suggestions({
       className={`absolute z-10 cursor-default overflow-hidden ${over ? "inset-x-2 bottom-full rounded-12 bg-bg-primary" : "inset-x-0 bottom-[calc(100%+8px)] rounded-16 bg-bg-secondary"} ${s.panel}`}
     >
       <div className={s.fold} data-open={recent || undefined}>
-        <div>
-          <p className="flex h-9 items-end px-4 pb-1.5 text-[12px] leading-4 text-text-tertiary">Ask about a post</p>
-          <Posts posts={titled(posts).slice(0, 10)} onMention={onMention} />
-        </div>
+        <div>{shelf}</div>
       </div>
       <div style={{ height }} className={`flex flex-col justify-end overflow-hidden ${s.height}`}>
         <div ref={list} role="listbox" id={`${id}-rows`} aria-label="Suggestions" className="flex shrink-0 flex-col-reverse p-2">

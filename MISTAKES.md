@@ -8,6 +8,7 @@ Newest first.
 
 ## Process
 
+- **30 Dec, Posts. Another section rebuilt our Ask bar from Profound's, without what the user loved in it.** I'd recorded the pick as a Posts decision, never told Write it was the one to use, and left it tied to Posts so it couldn't be reused. → When the user picks something another page could need, make it shareable, say so in `docs/decisions.md`, and message the other sessions then. Before building something another section has, look at theirs first.
 - **29 Dec, Write. Broke the dev server for every section.** A CSS module used `.editor :global { … }`, which Turbopack can't read, and sign-in, posts and media all returned 500 until it was fixed. → Write `:global(.name)` around each class, and load your page straight after adding a stylesheet, before anything else.
 - **29 Dec, Posts. Changed something in Profound's live account.** Clicked by screen position while the window was resizing, hit the star instead of the menu, and favorited a colleague's document. Undone straight away. → In the live product, find the element first and click that, never a position from an older screenshot.
 - **29 Dec, setup. Let backend specs into the design briefs.** The section briefs listed the auth library, file rules and server parts of tickets. → Design what people see and do. Fake the rest.
@@ -17,6 +18,7 @@ Newest first.
 
 ## Design
 
+- **30 Dec, Write. Marked AI changes word by word, and the second request found nothing.** Changes were chopped into fragments around "you" and "for the", and asking for "shorter" after keeping "clearer" was a dead end. I'd only looked at the simplest edit, once. → Judge a diff on a heavy rewrite, and try two requests in a row before calling a scripted flow done.
 - **30 Dec, Write. Took "a little bit" as "a lot".** The user found the URL chip a little prominent, so I removed its fill, outline and brightness together, and it became easy to miss. The content gap note had swung the same way. → For "a little", change one thing, look, and stop there.
 - **30 Dec, Write. Made the feature that sells the product an unlabelled grey ring.** The user didn't notice it, and couldn't tell what it was for. → Something new has to say what it is and why it matters before anyone hovers or clicks. Save quiet icons for things people already know. Then I overcorrected and left the whole explanation open beside the text, which was too much. → Start with a few words, and keep the explanation one click away.
 - **30 Dec, Write. A hover preview looked like a bug.** Hovering "Add section" drew a blue line in the post, half hidden behind the card, with nothing to say what it was. → A hover should only change the thing you're pointing at. If a preview needs explaining, or something covers it, leave it out.
