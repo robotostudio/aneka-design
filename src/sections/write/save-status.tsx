@@ -17,7 +17,7 @@ export function SaveStatus() {
   return (
     <span className="flex items-center gap-1.5 text-text-secondary tabular-nums">
       <Icon name="warning" className={status === "failed" ? "text-red-base" : "text-amber-base"} />
-      {status === "failed" ? "Couldn't save" : "Offline"}
+      {status === "failed" ? "Couldn’t save" : "Offline"}
       {since}
     </span>
   );
@@ -81,18 +81,18 @@ export function Notices({
           <div className={`${pill} pr-4!`}>
             <Icon name="warning" className="text-amber-base" />
             <p>
-              <span className="font-medium">You&apos;re offline.</span>{" "}
+              <span className="font-medium">You’re offline.</span>{" "}
               <span className="text-text-secondary">
                 {dirty
-                  ? "Keep writing. Your words are in this browser and will save when you're back."
-                  : "Keep writing. It'll save when you're back."}
+                  ? "Keep writing. Your words are in this browser and will save when you’re back."
+                  : "Keep writing. It’ll save when you’re back."}
               </span>
             </p>
           </div>
         )}
         {/* The pill below comes and goes with each try. This is said once, until it saves. */}
         <p className="sr-only">
-          {failing && "Your latest words aren't saved. They're kept in this browser, and we'll keep trying."}
+          {failing && "Your latest words aren’t saved. They’re kept in this browser, and we’ll keep trying."}
           {copied && " Copied"}
         </p>
       </div>
@@ -100,8 +100,8 @@ export function Notices({
         <div className={pill}>
           <Icon name="warning" className="text-red-base" />
           <p>
-            <span className="font-medium">Your latest words aren&apos;t saved.</span>{" "}
-            <span className="text-text-secondary">They&apos;re kept in this browser, and we&apos;ll keep trying.</span>
+            <span className="font-medium">Your latest words aren’t saved.</span>{" "}
+            <span className="text-text-secondary">They’re kept in this browser, and we’ll keep trying.</span>
           </p>
           <div className="flex gap-1">
             <Button

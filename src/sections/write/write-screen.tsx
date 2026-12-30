@@ -32,6 +32,7 @@ import { Prompts } from "./prompts";
 import { PostStatus } from "./post-status";
 import { PublishButton } from "./publish-button";
 import { Notices, SaveStatus, type Notice } from "./save-status";
+import { useReturnPoint } from "./return-point";
 import { openRecord } from "./samples";
 import { SlashMenu } from "./slash-menu";
 import { edit, getState, hasUnpublishedChanges, isBlank, isOpen, landPublish, saveNow, start, useWrite, whenLeaving, type Post as PostContent, type Published, type State as WriteState } from "./store";
@@ -124,7 +125,7 @@ function FromList({ id, ...props }: Props & { id: string }) {
   if (!record)
     return (
       <div className="flex grow flex-col items-center justify-center gap-1">
-        <p className="font-medium">This post isn&apos;t here any more</p>
+        <p className="font-medium">This post isn’t here any more</p>
         <Link href={list} className="text-text-link hover:underline">
           Back to posts
         </Link>
@@ -310,6 +311,9 @@ function Post({ insight, ask, lab }: Pick<Props, "insight" | "ask" | "lab">) {
     },
   });
 
+  const scroller = useRef<HTMLDivElement>(null);
+  useReturnPoint(editor, scroller);
+
   // React can replace the editor while starting up, so follow the one it settles on.
   useEffect(() => {
     live.current = editor;
@@ -378,7 +382,7 @@ function Post({ insight, ask, lab }: Pick<Props, "insight" | "ask" | "lab">) {
       </div>
 
       <div className="relative min-h-0 grow">
-        <div className="h-full overflow-y-auto scroll-pt-8" onScroll={linking && closeLink}>
+        <div ref={scroller} className="h-full overflow-y-auto scroll-pt-8" onScroll={linking && closeLink}>
           <div className="mx-auto flex min-h-full w-full max-w-197 flex-col px-8.5 pt-12 xl:translate-x-8.5">
             {/* The title and URL sit outside the editor but undo with it. The typewriter in Posts lands on the
                 title, so moving or resizing it means updating become() in posts/typewriter.tsx. */}

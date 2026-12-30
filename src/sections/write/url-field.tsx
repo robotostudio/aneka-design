@@ -6,6 +6,7 @@ import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } f
 import { Button } from "@/components/button";
 import { Icon } from "@/components/icon";
 import { setSlug } from "./details";
+import { closeOnPressAway } from "./menu";
 import { StatusGlyph } from "./status-glyph";
 import { useWrite } from "./store";
 import { freeSlug, isReserved, ownerOf, site, slugFromLink, slugify, slugInput, uniqueSlug, type Owner } from "./url";
@@ -141,13 +142,7 @@ function UrlEditor({ editor, onClose }: { editor: Editor; onClose: (refocus: boo
       onClose(false);
     };
   });
-  useEffect(() => {
-    const outside = (event: PointerEvent) => {
-      if (!form.current?.parentElement?.contains(event.target as Node)) leave.current();
-    };
-    document.addEventListener("pointerdown", outside);
-    return () => document.removeEventListener("pointerdown", outside);
-  }, []);
+  useEffect(() => closeOnPressAway(form.current?.parentElement ?? null, () => leave.current()), []);
 
   let status: ReactNode;
   if (owner)
@@ -174,7 +169,7 @@ function UrlEditor({ editor, onClose }: { editor: Editor; onClose: (refocus: boo
       <Status tone="good">
         {published.from?.length
           ? `Live. ${published.from.length === 1 ? "1 older URL brings" : `${published.from.length} older URLs bring`} people here too.`
-          : "Live. Changing it won't break links you've shared."}
+          : "Live. Changing it won’t break links you’ve shared."}
       </Status>
     );
   else if (first)
@@ -191,7 +186,7 @@ function UrlEditor({ editor, onClose }: { editor: Editor; onClose: (refocus: boo
   else
     status = (
       <Status tone="good">
-        {slug === fromTitle ? "Follows your title. Nobody else has it." : "Nobody else has it. It won't change with your title."}
+        {slug === fromTitle ? "Follows your title. Nobody else has it." : "Nobody else has it. It won’t change with your title."}
       </Status>
     );
 

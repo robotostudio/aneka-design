@@ -87,8 +87,8 @@ export function describe({ source, kept, missing }: PasteReport) {
     title: `Pasted from ${source}`,
     detail: [
       list && `Kept ${list}.`,
-      missing && `${missing} ${missing === 1 ? "image" : "images"} couldn't come across. Add ${missing === 1 ? "it" : "them"} again.`,
-      !missing && "Left out fonts and colours.",
+      missing && `${missing} ${missing === 1 ? "image" : "images"} couldn’t come across. Add ${missing === 1 ? "it" : "them"} again.`,
+      !missing && "Left out fonts and colors.",
     ]
       .filter(Boolean)
       .join(" "),

@@ -118,7 +118,7 @@ export function InsightNote({
         {open && state === "gap" && (
           <div
             role="dialog"
-            aria-label="A question this post doesn't answer"
+            aria-label="A question this post doesn’t answer"
             className={`absolute top-8 z-20 w-66 rounded-12 bg-bg-primary p-4 shadow-menu ${place.room >= noteRoom ? "left-0" : "right-0"}`}
           >
             <p className="text-[12px] leading-4 text-text-secondary">People ask AI</p>
@@ -136,7 +136,7 @@ export function InsightNote({
               <span className="text-text-primary tabular-nums">
                 {insight.answers} of {looked} AI answers
               </span>{" "}
-              about {insight.subject} cover this. None cite you, because this post doesn&apos;t.
+              about {insight.subject} cover this. None cite you, because this post doesn’t.
             </p>
             <div className="mt-4 flex justify-end gap-1.5">
               <Button mode="ghost" onClick={dismiss}>
