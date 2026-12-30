@@ -151,7 +151,7 @@ export function StoryPanel({ quiet }: { quiet: boolean }) {
           <div className={`absolute inset-x-0 top-0 flex h-18 items-center gap-4 pr-4 pl-19 ${s.row}`} data-on={listed}>
             <div className="flex min-w-0 grow flex-col gap-1">
               <p className="truncate font-medium">How we price for teams</p>
-              <p className="text-text-secondary">You · Just now</p>
+              <p className="text-text-secondary">You · just now</p>
             </div>
             <Status published={published} />
           </div>

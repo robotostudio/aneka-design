@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useState, type ComponentProps, type ReactNode } from "react";
+import { useEffect, useId, useState, type ComponentProps, type ReactNode } from "react";
 import { Icon } from "@/components/icon";
 import s from "./sign-in.module.css";
 import type { SignInFlow } from "./use-sign-in";
@@ -87,31 +87,68 @@ export function EmailInput({ flow, locked = false }: { flow: SignInFlow; locked?
   );
 }
 
+/** Browsers only say whether Caps Lock is on along with a key or a press, so listen for those. */
+function useCapsLock() {
+  const [on, setOn] = useState(false);
+  useEffect(() => {
+    const read = (event: Event) => {
+      // Autofill sends key events without this.
+      if (event instanceof KeyboardEvent || event instanceof MouseEvent) setOn(event.getModifierState("CapsLock"));
+    };
+    const types = ["keydown", "keyup", "mousedown"];
+    for (const type of types) addEventListener(type, read, true);
+    return () => {
+      for (const type of types) removeEventListener(type, read, true);
+    };
+  }, []);
+  return on;
+}
+
 /** A field with a show button. */
 export function PasswordBox({
   asked = true,
+  noteBelow = false,
   ...props
-}: ComponentProps<"input"> & { asked?: boolean }) {
+}: ComponentProps<"input"> & {
+  asked?: boolean;
+  /** Makes room for the Caps Lock note, where there isn't already space under the field. */
+  noteBelow?: boolean;
+}) {
+  const capsLock = useCapsLock();
+  const [focused, setFocused] = useState(false);
+  const note = asked && focused && capsLock;
   const [shown, setShown] = useState(false);
   return (
-    <div className={`${box} bg-bg-secondary`}>
-      <input
-        type={shown && asked ? "text" : "password"}
-        autoCapitalize="none"
-        spellCheck={false}
-        tabIndex={asked ? undefined : -1}
-        className={input}
-        {...props}
-      />
-      <button
-        type="button"
-        onClick={() => setShown(!shown)}
-        tabIndex={asked ? undefined : -1}
-        aria-label={shown ? "Hide password" : "Show password"}
-        className="mr-1 flex size-7 shrink-0 items-center justify-center rounded-6 text-text-secondary transition-colors duration-150 hover:bg-bg-tertiary hover:text-text-primary"
-      >
-        <Icon name={shown ? "eye-slash" : "eye"} />
-      </button>
+    <div
+      className="relative"
+      onFocus={() => setFocused(true)}
+      // A field that's focused as the page loads sends no focus event we can hear.
+      onKeyDown={() => setFocused(true)}
+      onBlur={() => setFocused(false)}
+    >
+      <div className={`${box} bg-bg-secondary`}>
+        <input
+          type={shown && asked ? "text" : "password"}
+          autoCapitalize="none"
+          spellCheck={false}
+          tabIndex={asked ? undefined : -1}
+          className={input}
+          {...props}
+        />
+        <button
+          type="button"
+          onClick={() => setShown(!shown)}
+          tabIndex={asked ? undefined : -1}
+          aria-label={shown ? "Hide password" : "Show password"}
+          className="mr-1 flex size-7 shrink-0 items-center justify-center rounded-6 text-text-secondary transition-colors duration-150 hover:bg-bg-tertiary hover:text-text-primary"
+        >
+          <Icon name={shown ? "eye-slash" : "eye"} />
+        </button>
+      </div>
+      {/* Beside any hint or error, not in place of it. That's when it helps most. */}
+      <div role="status" className={noteBelow ? "" : "absolute top-full right-0"}>
+        {note && <p className="pt-2 text-right text-[12px] leading-4 text-text-secondary">Caps Lock is on</p>}
+      </div>
     </div>
   );
 }
@@ -295,7 +332,7 @@ export function Heading({ flow }: { flow: SignInFlow }) {
   return (
     <h1 className={headingStyle}>
       <Layers active={flow.step === "email" ? 0 : 1}>
-        {["What's your email?", "Welcome back!"]}
+        {["What’s your email?", "Welcome back!"]}
       </Layers>
     </h1>
   );

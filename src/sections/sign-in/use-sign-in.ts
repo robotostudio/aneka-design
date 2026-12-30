@@ -81,7 +81,7 @@ export function useSignIn() {
       if (password !== "wrong") return openApp(router, "/posts");
       tries.current += 1;
       if (tries.current < MAX_TRIES)
-        return fail("That password isn't right. Try again.", passwordRef.current);
+        return fail("That password isn’t right. Try again.", passwordRef.current);
       tries.current = 0;
       setWait(WAIT_SECONDS);
       fail("Too many tries. Wait a moment, or choose a new password.", passwordRef.current);

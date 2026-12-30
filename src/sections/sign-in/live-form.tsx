@@ -36,7 +36,7 @@ export function LiveForm({ flow }: { flow: SignInFlow }) {
       }}
     >
       <div className={s.step} data-place={onPassword ? "before" : "on"} aria-hidden={onPassword}>
-        <h1 className={headingStyle}>What&apos;s your email?</h1>
+        <h1 className={headingStyle}>What’s your email?</h1>
         <p className="mt-4 text-[14px] leading-6 text-text-secondary">Sign in to your account.</p>
         <div className="mt-10 grid grid-cols-[minmax(0,1fr)_90px] items-end gap-2">
           <div className="flex min-w-0 flex-col gap-2">

@@ -41,7 +41,7 @@ export function SessionEnded() {
         <SignInAgain
           unsaved={unsaved}
           onBack={() => {
-            setToast("You're back.");
+            setToast("You’re back.");
             setSession({ ended: false });
           }}
         />
@@ -82,7 +82,7 @@ function SignInAgain({ unsaved, onBack }: { unsaved: number; onBack: () => void 
     setError(undefined);
     setChecking(true);
     timer.current = setTimeout(() => {
-      if (password === "wrong") return fail("That password isn't right. Try again.");
+      if (password === "wrong") return fail("That password isn’t right. Try again.");
       onBack();
     }, CHECK_MS);
   }
@@ -93,7 +93,7 @@ function SignInAgain({ unsaved, onBack }: { unsaved: number; onBack: () => void 
       initialFocus={field}
       description={
         unsaved
-          ? "Your session ended, but this page is still here. Your latest words will save once you're back."
+          ? "Your session ended, but this page is still here. Your latest words will save once you’re back."
           : "Your session ended, but this page is still here."
       }
       footer={
@@ -131,6 +131,7 @@ function SignInAgain({ unsaved, onBack }: { unsaved: number; onBack: () => void 
         </div>
         <PasswordBox
           ref={field}
+          noteBelow={!error}
           id="again-password"
           name="password"
           autoComplete="current-password"

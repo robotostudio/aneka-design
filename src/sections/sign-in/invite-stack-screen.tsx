@@ -73,10 +73,10 @@ export function InviteStackScreen() {
         }}
       >
         <h1 className={headingStyle}>
-          <Layers active={onPassword ? 1 : 0}>{["What's your name?", "Choose a password"]}</Layers>
+          <Layers active={onPassword ? 1 : 0}>{["What’s your name?", "Choose a password"]}</Layers>
         </h1>
         <p className="mt-4 text-[14px] leading-6 text-text-secondary">
-          You&apos;re joining <span className="text-text-primary">{invite.project}</span> as{" "}
+          You’re joining <span className="text-text-primary">{invite.project}</span> as{" "}
           <span className="break-words text-text-primary">{invite.email}</span>.
         </p>
         {/* Tells password managers which account the new password is for. */}

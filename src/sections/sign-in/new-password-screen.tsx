@@ -57,7 +57,7 @@ export function NewPasswordScreen() {
         }}
       >
         <h1 className={headingStyle}>Choose a new password</h1>
-        <p className="mt-4 text-[14px] leading-6 text-text-secondary">You&apos;ll be signed in right after.</p>
+        <p className="mt-4 text-[14px] leading-6 text-text-secondary">You’ll be signed in right after.</p>
 
         <div className="mt-10 mb-2">
           <Label htmlFor="email">Email</Label>
