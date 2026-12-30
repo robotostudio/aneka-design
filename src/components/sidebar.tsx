@@ -1,113 +1,201 @@
 "use client";
 
-import type { ReactNode } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useState, type ReactNode } from "react";
 import { workspace as workspaceInfo } from "@/lib/workspace";
+import { usePosts } from "@/sections/posts/store";
 import { Icon, type IconName } from "./icon";
+import { toggleSidebar, useSidebar } from "./use-sidebar";
 import { WorkspaceMark } from "./workspace-mark";
+import s from "./sidebar.module.css";
 
-const content: NavEntry[] = [
-  { label: "Posts", icon: "content", count: 61, href: "/posts" },
-  { label: "Pages", icon: "document", count: 24 },
-  { label: "Authors", icon: "user", count: 8 },
-];
+/** An entry without an href has no screen in the demo, so it can't be clicked. */
+type NavEntry = { label: string; icon: IconName; count?: number; href?: string; add?: { label: string; href: string } };
+
+const writeHref = "/write";
 
 const project: NavEntry[] = [
-  { label: "Media", icon: "image", count: 218, href: "/media" },
+  { label: "Media", icon: "image", count: 22, href: "/media" },
   { label: "Categories", icon: "layout-grid" },
   { label: "Review", icon: "checklist" },
   { label: "Schema", icon: "braces" },
   { label: "Trash", icon: "trash" },
 ];
 
-/** An entry without an href has no screen in the demo, so it can't be clicked. */
-type NavEntry = { label: string; icon: IconName; count?: number; href?: string };
+/** Lab pages count as the screen they're trying out, and writing counts as Posts. */
+function isCurrent(path: string, href?: string) {
+  const section = (url: string) => url.replace(/^\/lab(?=\/)/, "").split("/")[1].replace(/^write$/, "posts");
+  return href !== undefined && section(path) === section(href);
+}
 
-function NavItem({ label, icon, count, href }: NavEntry) {
-  const selected = usePathname() === href;
-  const className = `flex h-8 items-center gap-2 rounded-8 px-2 ${
-    selected
-      ? "bg-control-selected text-text-primary"
-      : "text-text-secondary"
-  } ${href && !selected ? "hover:bg-bg-tertiary" : ""}`;
+const row = "flex h-8 w-full items-center gap-2 rounded-8 px-2";
+
+function NavItem({ label, icon, count, href, add }: NavEntry) {
+  const selected = isCurrent(usePathname(), href);
+  const { collapsed } = useSidebar();
   const inner = (
     <>
-      <Icon name={icon} />
-      <span className="min-w-0 grow truncate">{label}</span>
+      <Icon name={icon} fill={selected} className={selected ? "" : "text-text-secondary"} />
+      <span className={`min-w-0 grow truncate ${s.label}`}>{label}</span>
       {count !== undefined && (
-        <span className="text-[12px] leading-4 text-text-tertiary tabular-nums">
-          {count}
+        <span className={`text-[12px] leading-4 text-text-tertiary tabular-nums ${s.label} ${add ? "group-focus-within:opacity-0 group-hover:opacity-0" : ""}`}>
+          {count.toLocaleString("en-US")}
         </span>
       )}
     </>
   );
-  return href ? (
-    <Link href={href} aria-current={selected ? "page" : undefined} className={className}>
-      {inner}
-    </Link>
-  ) : (
-    <div className={className}>{inner}</div>
+  const color = selected ? "bg-control-selected text-text-primary" : "text-text-secondary";
+  if (!href) return <div className={`${row} ${color}`}>{inner}</div>;
+  return (
+    <div className="group relative">
+      <Link
+        href={href}
+        title={collapsed ? label : undefined}
+        aria-label={collapsed ? label : undefined}
+        aria-current={selected ? "page" : undefined}
+        className={`${row} ${color} ${selected ? "" : "hover:bg-bg-tertiary hover:text-text-primary group-hover:bg-bg-tertiary"}`}
+      >
+        {inner}
+      </Link>
+      {add && !collapsed && (
+        <Link
+          href={add.href}
+          aria-label={add.label}
+          title={add.label}
+          className="absolute top-1 right-1 flex size-6 items-center justify-center rounded-6 text-text-secondary opacity-0 group-hover:opacity-100 hover:text-text-primary focus-visible:opacity-100"
+        >
+          <Icon name="plus" size={14} />
+        </Link>
+      )}
+    </div>
   );
 }
 
-function Heading({ children }: { children: string }) {
+/** Opens and closes by height, so what's below slides instead of jumping. */
+function Fold({ open, children }: { open: boolean; children: ReactNode }) {
   return (
-    <h2 className="flex h-8 items-center px-2 text-[12px] leading-4 font-medium text-text-secondary">
-      {children}
-    </h2>
+    <div data-open={open || undefined} className={s.fold}>
+      <div>{children}</div>
+    </div>
+  );
+}
+
+const Line = () => <hr className={`border-border-gray ${s.line}`} />;
+
+function Section({ title, items }: { title: string; items: NavEntry[] }) {
+  const [open, setOpen] = useState(true);
+  const { collapsed } = useSidebar();
+  return (
+    <section>
+      <Fold open={!collapsed}>
+        <h2>
+          <button
+            type="button"
+            aria-expanded={open}
+            onClick={() => setOpen(!open)}
+            className={`flex h-8 w-full items-center gap-1 rounded-8 px-2 text-[12px] leading-4 font-medium text-text-secondary hover:text-text-primary ${s.label}`}
+          >
+            {title}
+            <Icon name="chevron-down" size={14} className={open ? "" : "-rotate-90"} />
+          </button>
+        </h2>
+      </Fold>
+      {/* With only icons showing there's no heading to open it again, so everything shows. */}
+      {(open || collapsed) && (
+        <div className="flex flex-col gap-px">
+          {items.map((item) => (
+            <NavItem key={item.label} {...item} />
+          ))}
+        </div>
+      )}
+    </section>
   );
 }
 
 function WorkspaceName() {
   return (
-    <div className="flex grow items-center gap-2 pl-2.5 font-medium">
+    <div className="flex grow items-center gap-2 pl-2 font-medium whitespace-nowrap">
       <WorkspaceMark />
       {workspaceInfo.name}
-      <Icon name="chevron-up-down" size={14} className="text-text-secondary" />
+      <Icon name="chevron-up-down" size={14} className="-ml-1 text-text-tertiary" />
     </div>
   );
 }
 
-/** The nav scrolls, so a menu opened from `workspace` must render in the top layer. */
+/**
+ * Collapsed follows Profound: search moves under the workspace, headings close up, and lines split the groups.
+ * Expanded has no lines, and no inbox: the user found the top too busy.
+ * The nav scrolls, so a menu opened from `workspace` must render in the top layer.
+ */
 export function Sidebar({ workspace }: { workspace?: ReactNode }) {
+  const { collapsed, moving } = useSidebar();
+  const posts = usePosts();
+  const content: NavEntry[] = [
+    {
+      label: "Posts",
+      icon: "content",
+      count: posts?.filter((post) => !post.trashed).length,
+      href: "/posts",
+      add: { label: "New post", href: writeHref },
+    },
+    { label: "Pages", icon: "document", count: 24 },
+    { label: "Authors", icon: "user", count: 8 },
+  ];
+  const toggle = collapsed ? "Expand sidebar" : "Collapse sidebar";
+
   return (
-    <nav className="flex w-60 shrink-0 flex-col overflow-y-auto py-2 pr-3 pl-1.5">
-      <div className="flex h-8 shrink-0 items-center gap-1">
-        {workspace ?? <WorkspaceName />}
-        <span className="flex size-7 items-center justify-center text-text-secondary">
+    <nav
+      aria-label="Main"
+      data-collapsed={collapsed || undefined}
+      data-moving={moving || undefined}
+      className={`flex shrink-0 flex-col overflow-x-hidden overflow-y-auto py-2 pl-1.5 ${s.nav}`}
+    >
+      <div className="flex h-8 shrink-0 items-center gap-1 overflow-hidden">
+        {/* Whatever goes here needs its logo 8px in, so it sits over the icons when collapsed. */}
+        <div className={`flex min-w-0 grow items-center ${collapsed ? "overflow-hidden rounded-8" : ""}`}>{workspace ?? <WorkspaceName />}</div>
+        {!collapsed && (
+          <span className={`flex size-7 shrink-0 items-center justify-center text-text-tertiary ${s.label}`}>
+            <Icon name="search" />
+          </span>
+        )}
+      </div>
+      <Fold open={collapsed}>
+        <span className="mx-auto mt-2 flex size-7 items-center justify-center text-text-secondary">
           <Icon name="search" />
         </span>
-        <span className="flex size-7 items-center justify-center text-text-secondary">
-          <Icon name="inbox" />
-        </span>
-      </div>
+      </Fold>
       <Link
-        href="/write"
-        className="mt-3 flex h-8 shrink-0 items-center gap-2 rounded-8 bg-bg-secondary px-2 font-medium shadow-ring hover:bg-bg-tertiary"
+        href={writeHref}
+        aria-label="New post"
+        title={collapsed ? "New post" : undefined}
+        className="mt-4 flex h-8 shrink-0 items-center gap-2 overflow-hidden rounded-8 bg-bg-secondary px-2 font-medium whitespace-nowrap shadow-ring hover:bg-bg-tertiary"
       >
         <Icon name="plus" />
-        New post
+        <span className={s.label}>New post</span>
       </Link>
-      <hr className="mt-3 mb-1 border-border-gray" />
-      <Heading>Content</Heading>
-      <div className="flex flex-col gap-px">
-        {content.map((item) => (
-          <NavItem key={item.label} {...item} />
-        ))}
-      </div>
-      <div className="mt-4 flex flex-col gap-px">
-        <Heading>Project</Heading>
-        {project.map((item) => (
-          <NavItem key={item.label} {...item} />
-        ))}
-      </div>
-      <div className="grow" />
-      <div className="flex h-8 shrink-0 items-center justify-end">
-        <div className="flex h-7 items-center gap-1.5 rounded-8 bg-bg-secondary px-2 font-medium shadow-ring">
-          <span className="size-1.5 rounded-full bg-green-base" />
-          Production
-        </div>
+      {collapsed ? <Line /> : <div className="h-4 shrink-0" />}
+      <Section title="Content" items={content} />
+      {collapsed ? <Line /> : <div className="h-4 shrink-0" />}
+      <Section title="Project" items={project} />
+      <div className="min-h-4 grow" />
+      <div className="flex h-8 shrink-0 items-center justify-between overflow-hidden">
+        <button
+          type="button"
+          aria-label={toggle}
+          aria-expanded={!collapsed}
+          title={`${toggle}  ⌘B`}
+          onClick={toggleSidebar}
+          className="flex size-8 shrink-0 items-center justify-center rounded-8 text-text-secondary hover:bg-bg-tertiary hover:text-text-primary"
+        >
+          <Icon name="sidebar-collapse" className={collapsed ? "-scale-x-100" : ""} />
+        </button>
+        {!collapsed && (
+          <div className={`mr-px flex h-7 shrink-0 items-center gap-1.5 rounded-8 bg-bg-secondary px-2 font-medium shadow-ring ${s.label}`}>
+            <span className="size-1.5 rounded-full bg-green-base" />
+            Production
+          </div>
+        )}
       </div>
     </nav>
   );

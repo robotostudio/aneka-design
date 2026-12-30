@@ -1,0 +1,81 @@
+/* Profound's spring, from the bar on Artifacts. Write uses `shimmer` and `arrive` too. */
+.bar {
+  --spring: linear(0 0%, 0.013 2%, 0.046 4%, 0.107 6.5%, 0.194 9.5%, 0.303 13%, 0.424 17%, 0.546 21.5%, 0.659 26.5%, 0.756 32%, 0.84 38.5%, 0.903 46%, 0.947 54.5%, 0.974 64%, 0.989 75%, 0.997 87%, 1 100%);
+  width: 500px;
+  box-shadow:
+    0 8px 8px 0 rgb(0 0 0 / 10%),
+    0 16px 48px 0 rgb(0 0 0 / 16%),
+    0 0 0 1px #d6d5d41f;
+  transition: width 280ms var(--spring);
+}
+.bar:focus-within,
+.bar[data-open] {
+  width: 516px;
+}
+.thread {
+  display: grid;
+  grid-template-rows: 0fr;
+  visibility: hidden;
+  transition:
+    grid-template-rows 280ms var(--spring),
+    visibility 0s 280ms;
+}
+.bar[data-open] .thread {
+  grid-template-rows: 1fr;
+  visibility: visible;
+  transition: grid-template-rows 280ms var(--spring);
+}
+.placeholder {
+  mask: linear-gradient(90deg, #000 45%, transparent 55%) 0 0 / 220% 100% no-repeat;
+  animation: write 500ms ease-out;
+}
+.arrive {
+  animation: arrive 250ms ease-out;
+}
+.shimmer {
+  background: linear-gradient(90deg, var(--color-text-tertiary) 40%, var(--color-text-primary) 50%, var(--color-text-tertiary) 60%) 100% 0 / 300% 100%;
+  background-clip: text;
+  color: transparent;
+  animation: shimmer 1.5s linear infinite;
+}
+.listening {
+  animation: pulse 1.2s ease-in-out infinite;
+}
+@keyframes write {
+  from {
+    mask-position: 100% 0;
+  }
+}
+@keyframes arrive {
+  from {
+    opacity: 0;
+    filter: blur(4px);
+  }
+}
+@keyframes shimmer {
+  to {
+    background-position: 0 0;
+  }
+}
+@keyframes pulse {
+  50% {
+    opacity: 0.4;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bar,
+  .thread,
+  .bar[data-open] .thread {
+    transition: none;
+  }
+  .placeholder,
+  .arrive,
+  .listening {
+    animation: none;
+  }
+  .shimmer {
+    background: none;
+    color: var(--color-text-tertiary);
+    animation: none;
+  }
+}
