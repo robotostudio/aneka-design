@@ -2,6 +2,27 @@
 
 import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { Icon, type IconName } from "@/components/icon";
+import { onPressAway } from "@/lib/press-away";
+
+/**
+ * A press outside only closes the pop-up, as everywhere else in the app. In the text it also gives the post
+ * its focus back, with the cursor and selection where they were, so you can carry on typing.
+ */
+export function closeOnPressAway(inside: HTMLElement | null, close: () => void) {
+  let inText: HTMLElement | null = null;
+  const note = (event: PointerEvent) => {
+    inText = (event.target as Element).closest<HTMLElement>(".tiptap");
+  };
+  document.addEventListener("pointerdown", note, true);
+  const stop = onPressAway([inside], () => {
+    close();
+    if (inText && document.activeElement !== inText) inText.focus({ preventScroll: true });
+  });
+  return () => {
+    document.removeEventListener("pointerdown", note, true);
+    stop();
+  };
+}
 
 /** Open state that closes on a click outside or Escape. */
 export function usePopover() {
@@ -9,18 +30,15 @@ export function usePopover() {
   const root = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (!open) return;
-    const outside = (event: PointerEvent) => {
-      if (!root.current?.contains(event.target as Node)) setOpen(false);
-    };
+    const stop = closeOnPressAway(root.current, () => setOpen(false));
     const escape = (event: globalThis.KeyboardEvent) => {
       if (event.key !== "Escape") return;
       setOpen(false);
       root.current?.querySelector<HTMLElement>("[aria-expanded]")?.focus();
     };
-    document.addEventListener("pointerdown", outside);
     document.addEventListener("keydown", escape);
     return () => {
-      document.removeEventListener("pointerdown", outside);
+      stop();
       document.removeEventListener("keydown", escape);
     };
   }, [open]);

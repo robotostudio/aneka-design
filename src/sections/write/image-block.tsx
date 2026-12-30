@@ -109,17 +109,21 @@ function ImageBlock({ node, selected, updateAttributes, deleteNode }: NodeViewPr
               />
             ))}
             {upload && upload.status !== "refused" && (
-              <div role="status" className="absolute bottom-2 left-2 flex h-7 items-center gap-2 rounded-8 bg-bg-primary px-2 font-medium tabular-nums shadow-menu">
+              <div className="absolute bottom-2 left-2 flex h-7 items-center gap-2 rounded-8 bg-bg-primary px-2 font-medium tabular-nums shadow-menu">
+                {/* Said once. The percentage changes too often to read out. */}
+                <span role="status" className="sr-only">
+                  {upload.status === "failed" ? upload.reason : "Uploading"}
+                </span>
                 {upload.status === "failed" ? (
                   <>
                     <Icon name="warning" className="text-red-base" />
-                    {upload.reason}
+                    <span aria-hidden>{upload.reason}</span>
                     <Button size="small" mode="tertiary" className="-mr-1.5" onClick={() => media && retry(media.id)}>
                       Try again
                     </Button>
                   </>
                 ) : (
-                  <span className="text-text-secondary">Uploading · {Math.round(upload.progress * 100)}%</span>
+                  <span aria-hidden className="text-text-secondary">Uploading · {Math.round(upload.progress * 100)}%</span>
                 )}
               </div>
             )}

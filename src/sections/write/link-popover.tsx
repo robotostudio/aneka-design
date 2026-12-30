@@ -4,6 +4,7 @@ import type { Editor } from "@tiptap/react";
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/button";
 import { Icon } from "@/components/icon";
+import { closeOnPressAway } from "./menu";
 import { safeLink } from "./url";
 
 export type Linking = { href: string; left: number; top: number };
@@ -34,13 +35,7 @@ export function LinkPopover({
   const [wrong, setWrong] = useState(false);
   const form = useRef<HTMLFormElement>(null);
 
-  useEffect(() => {
-    const outside = (event: PointerEvent) => {
-      if (!form.current?.contains(event.target as Node)) onClose();
-    };
-    document.addEventListener("pointerdown", outside);
-    return () => document.removeEventListener("pointerdown", outside);
-  }, [onClose]);
+  useEffect(() => closeOnPressAway(form.current, onClose), [onClose]);
 
   function apply() {
     const link = safeLink(href);

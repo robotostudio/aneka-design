@@ -40,9 +40,9 @@ export function PublishButton({
 
   const waiting =
     status === "offline"
-      ? "You're offline. You can publish once you're back."
+      ? "You’re offline. You can publish once you’re back."
       : status === "failed"
-        ? "Your latest words aren't saved yet, so they can't go live."
+        ? "Your latest words aren’t saved yet, so they can’t go live."
         : undefined;
 
   const heading = live ? "This post is live" : published ? "Publish your changes" : "Ready to publish?";
