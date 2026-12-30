@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from "react";
-import { readFiles, saveFile } from "./files";
+import { readFile, readFiles, saveFile } from "./files";
 import { sampleLibrary } from "./samples";
 
 export type Upload =
@@ -79,26 +79,32 @@ async function start() {
   } catch {
     // Starts again from the samples.
   }
-  if (!saved) return commit(sampleLibrary());
+  // Anything added while this was loading stays on top.
+  if (!saved) return commit([...(items ?? []), ...sampleLibrary()]);
   const files = saved.some((item) => item.local) ? await readFiles() : new Map<string, Blob>();
-  commit(
-    saved.flatMap((item) => {
+  commit([
+    ...(items ?? []),
+    ...saved.flatMap((item) => {
       if (!item.local) return item;
       const file = files.get(item.id);
       if (!file) return [];
       const src = URL.createObjectURL(file);
       return { ...item, src, thumb: item.kind === "image" ? src : "" };
     }),
-  );
+  ]);
 }
 
 let started = false;
+/** Reads what's saved before anything can be written over it. */
+function begin() {
+  if (started) return;
+  started = true;
+  void start();
+}
+
 function subscribe(listener: () => void) {
   listeners.add(listener);
-  if (!started) {
-    started = true;
-    void start();
-  }
+  begin();
   return () => {
     listeners.delete(listener);
   };
@@ -149,6 +155,7 @@ const tidy = (name: string) => {
 export { tidy as titleFrom };
 
 export function add(files: Incoming[]) {
+  begin();
   const now = Date.now();
   const added = files.map((file, index): MediaItem => {
     const id = crypto.randomUUID();
@@ -180,6 +187,27 @@ export function add(files: Incoming[]) {
   return added.map((item) => item.id);
 }
 
+/**
+ * Files dropped or pasted into a post. Each one joins the library and gives back its id straight away,
+ * so the post can show it uploading. One that can't be used gives back the reason, and stays out of the library.
+ */
+export function addDropped(files: File[], accept: "all" | "image" | "video" = "all"): ({ id: string; kind: MediaItem["kind"] } | { problem: string })[] {
+  return files.map((file) => {
+    const kind = file.type.startsWith("video/") ? "video" : "image";
+    const problem = problemWith(file);
+    if (problem) return { problem: `${file.name}: ${problem}` };
+    if (accept !== "all" && kind !== accept) return { problem: `${file.name}: ${accept === "image" ? "Only images can go here." : "Only videos can go here."}` };
+    const src = URL.createObjectURL(file);
+    const [id] = add([{ name: file.name, type: file.type, size: file.size, blob: file, src, thumb: kind === "image" ? src : "" }]);
+    // Its size and length take a moment to read.
+    void readFile(file).then(({ width = 0, height = 0, duration }) => {
+      const reason = problemWith({ name: file.name, type: file.type, size: file.size, duration });
+      update(id, { width, height, duration, ...(reason && { upload: { status: "refused", reason } }) });
+    });
+    return { id, kind };
+  });
+}
+
 export function retry(id: string) {
   const upload = find(id)?.upload;
   // Carries on from where it stopped.
@@ -205,7 +233,8 @@ function send(id: string) {
   const seconds = Math.min(5, 1.4 + (find(id)?.size ?? 0) / (4 * 1024 * 1024));
   const drops = pending.get(id)?.drops;
   const timer = setInterval(() => {
-    if (!find(id)) {
+    // Cancelled, or found to be too long once we could look inside.
+    if (find(id)?.upload?.status !== "uploading") {
       clearInterval(timer);
       return next();
     }

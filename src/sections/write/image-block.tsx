@@ -4,17 +4,17 @@ import { mergeAttributes, Node, NodeViewWrapper, ReactNodeViewRenderer, type Nod
 import { useId, useRef, useState, type PointerEvent } from "react";
 import { Button } from "@/components/button";
 import { Icon } from "@/components/icon";
-import { useMedia } from "@/sections/media/store";
-import { useUpload } from "./images";
+import { retry, useMedia } from "@/sections/media/store";
+import { savedImage } from "./images";
 import { usePopover } from "./menu";
 import s from "./write.module.css";
 
 type Attrs = {
   /** A web address, from a paste. */
   src: string | null;
-  /** Dropped or pasted straight into the text. */
+  /** Dropped into the text before those files joined the library. */
   imageId: string | null;
-  /** Chosen from the media library. */
+  /** A file in the media library, chosen from it or dropped into the text. */
   mediaId: string | null;
   kind: "image" | "video";
   suggestion: string; alt: string; decorative: boolean; caption: string; width: number };
@@ -27,21 +27,34 @@ function ImageBlock({ node, selected, updateAttributes, deleteNode }: NodeViewPr
   const [dragging, setDragging] = useState<number>();
   const shown = dragging ?? width;
   const id = useId();
-  const upload = useUpload(imageId);
+  const [older] = useState(() => savedImage(imageId));
   const { open, setOpen, root } = usePopover();
   const library = useMedia();
   const media = mediaId ? library?.find((item) => item.id === mediaId) : undefined;
-  const image = media?.src || src || upload?.src;
+  const upload = media?.upload;
+  const image = media?.src || src || older;
+  // Arrived while uploading, so it sharpens with the upload and has no entrance of its own.
+  const [dropped] = useState(!!upload);
+  const [broken, setBroken] = useState(false);
+  const progress = upload && "progress" in upload ? upload.progress : 1;
+  const look = {
+    // Its size takes a moment to read. Until then the picture's own shape is right.
+    aspectRatio: media?.width && media.height ? `${media.width} / ${media.height}` : undefined,
+    ...(dropped && { filter: progress < 1 ? `blur(${Math.round((1 - progress) * 14)}px)` : undefined, opacity: 0.35 + progress * 0.65 }),
+  };
+  // Clipped, or the blur would spill past the corners.
+  const arrival = dropped ? "[clip-path:inset(0_round_6px)] transition-[filter,opacity] duration-200 ease-out motion-reduce:transition-none" : s.develop;
   const video = kind === "video";
   const described = decorative || alt.trim();
 
   // Files kept in the browser take a moment to read. Hold their space meanwhile.
   const reading = !!mediaId && (!library || !!media);
-  if (!image && !upload && !reading)
+  const refused = upload?.status === "refused" && upload.reason;
+  if (refused || (!image && !reading))
     return (
       <NodeViewWrapper className="my-6 flex items-center gap-3 rounded-8 bg-bg-secondary p-4 text-[13px] leading-4.5">
         <Icon name="image" className="text-text-tertiary" />
-        <p className="grow text-text-secondary">{mediaId ? "This file isn't in Media any more." : "This image didn't finish uploading."}</p>
+        <p className="grow text-text-secondary">{refused || (mediaId ? "This file isn’t in Media. It was removed, or didn’t finish uploading." : "This image didn’t finish uploading.")}</p>
         <Button size="small" onClick={deleteNode}>
           Remove
         </Button>
@@ -55,40 +68,29 @@ function ImageBlock({ node, selected, updateAttributes, deleteNode }: NodeViewPr
         style={{ width: `${shown}%` }}
         className={`relative mx-auto rounded-6 ${selected ? "outline-2 outline-blue-base" : ""}`}
       >
-        {image && video ? (
+        {broken ? (
+          // HEIC, mostly. It uploads, but this browser can't draw it.
+          <div className="flex aspect-video flex-col items-center justify-center gap-2 rounded-6 bg-bg-secondary text-text-secondary">
+            <Icon name="image" className="text-text-tertiary" />
+            {media?.title ?? "This browser can’t show this file"}
+          </div>
+        ) : image && video ? (
           <video
             // A moment in, so it doesn't open on a black frame.
             src={`${image}#t=0.1`}
             aria-label={alt || "Video"}
             controls
             preload="metadata"
-            style={{ aspectRatio: media && `${media.width} / ${media.height}` }}
-            className={`w-full rounded-6 bg-bg-base ${s.develop}`}
+            onError={() => setBroken(true)}
+            style={look}
+            className={`w-full rounded-6 bg-bg-base ${arrival}`}
           />
         ) : image ? (
           // The file lives in this browser, so there's nothing for next/image to optimise.
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={image} alt={alt} style={{ aspectRatio: media && `${media.width} / ${media.height}` }} data-drag-handle className={`w-full rounded-6 ${s.develop}`} />
-        ) : reading ? (
-          <div
-            style={{ aspectRatio: media ? `${media.width} / ${media.height}` : "16 / 9" }}
-            className="rounded-6 bg-bg-secondary"
-          />
+          <img src={image} alt={alt} onError={() => setBroken(true)} style={look} data-drag-handle className={`w-full rounded-6 ${arrival}`} />
         ) : (
-          <div className="flex aspect-video flex-col items-center justify-center gap-3 rounded-6 bg-bg-secondary">
-            <div
-              role="progressbar"
-              aria-label="Uploading image"
-              aria-valuenow={Math.round((upload?.progress ?? 0) * 100)}
-              className="h-1 w-40 overflow-hidden rounded-full bg-bg-quaternary"
-            >
-              <div
-                className="h-full origin-left rounded-full bg-control-primary transition-transform duration-150 ease-out"
-                style={{ transform: `scaleX(${upload?.progress ?? 0})` }}
-              />
-            </div>
-            <span className="text-text-secondary">Uploading</span>
-          </div>
+          <div style={{ aspectRatio: look.aspectRatio ?? "16 / 9" }} className="rounded-6 bg-bg-secondary" />
         )}
         {selected && <div className="pointer-events-none absolute inset-0 rounded-6 bg-blue-base/8" />}
         {image && (
@@ -106,7 +108,22 @@ function ImageBlock({ node, selected, updateAttributes, deleteNode }: NodeViewPr
                 }}
               />
             ))}
-            {!video && <button
+            {upload && upload.status !== "refused" && (
+              <div role="status" className="absolute bottom-2 left-2 flex h-7 items-center gap-2 rounded-8 bg-bg-primary px-2 font-medium tabular-nums shadow-menu">
+                {upload.status === "failed" ? (
+                  <>
+                    <Icon name="warning" className="text-red-base" />
+                    {upload.reason}
+                    <Button size="small" mode="tertiary" className="-mr-1.5" onClick={() => media && retry(media.id)}>
+                      Try again
+                    </Button>
+                  </>
+                ) : (
+                  <span className="text-text-secondary">Uploading · {Math.round(upload.progress * 100)}%</span>
+                )}
+              </div>
+            )}
+            {!video && !upload && <button
               type="button"
               aria-expanded={open}
               onClick={() => setOpen(!open)}
@@ -137,7 +154,7 @@ function ImageBlock({ node, selected, updateAttributes, deleteNode }: NodeViewPr
               rows={3}
               value={alt}
               disabled={decorative}
-              placeholder="What the image shows, for people who can't see it"
+              placeholder="What the image shows, for people who can’t see it"
               onChange={(event) => updateAttributes({ alt: event.target.value })}
               onKeyDown={(event) => {
                 if (event.key !== "Enter") return;
@@ -165,7 +182,7 @@ function ImageBlock({ node, selected, updateAttributes, deleteNode }: NodeViewPr
                   onChange={(event) => updateAttributes({ decorative: event.target.checked })}
                   className="accent-control-primary"
                 />
-                It&apos;s only decoration
+                It’s only decoration
               </label>
               <Button mode="primary" size="small" onClick={() => setOpen(false)}>
                 Done
