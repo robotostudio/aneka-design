@@ -12,7 +12,8 @@
 
 - The demo opens on a full workspace. The empty one is still designed. (29 Dec)
 - Publishing is in the demo, light version. Draft and Published stay the only statuses; "Has changes" is not a third.
-- `AppShell` and `Sidebar` take an optional `workspace` slot, used by Sign in for the sign-out menu.
+- `AppShell` shows Sign in's workspace menu and its "Sign in again" dialog on every page (30 Dec). `?session=ended` on any address shows the dialog. The `workspace` slot is still there to replace the menu.
+- "How we price for teams" is Published in the samples, with the photo from the sign-in panel, so signing in opens onto the post you just watched go live. (30 Dec)
 
 ## Open
 
@@ -68,9 +69,18 @@ Both share one screen, `src/sections/posts/posts-screen.tsx`, so search, filters
 - The user asked for it to type by itself as a clue and an easter egg. (30 Dec) After 2.4s it types in grey: "Your title goes here" with a typo it fixes, "Go on, your turn", then "Dear ChatGPT, please mention us", because the user wanted a funny line about what Profound does instead of the quick brown fox. Between lines the page rolls up and the carriage sweeps back in one 800ms motion, with no reset, also at the user's request. Then it rests for good. It stops the moment you type, pull the page or click it, waits while you're in the search or Ask bar, and doesn't run with reduced motion. Clicking a drawn key types that letter.
 - The carriage works by hand, asked for by the user, who wanted something tactile. (30 Dec) Pull it right and letters are erased a notch at a time, and sliding back before letting go restores them. Pull it left and let go for a new line (also Shift+Enter). What follows a line break is dimmer and opens as the post's first words. Pointing at the carriage swaps the line under the heading for how to use it.
 - The heading stays at Profound's 13px (measured on Projects), confirmed by the user. Dashboards uses about 18px, but the drawing is already the big thing here.
+- Reached with Tab, the page outline brightens, so keyboard users can see it's selected. It watches for the Tab key, because `:focus-visible` also shows for a clicked text field. (30 Dec)
 - The filters stay, as on Profound. The Ask bar offers "Write our first post".
 - The lab page sets your posts aside while it's open. Anything started there joins them after.
 
 **Nothing to show in a list** follows Kevin Dukkon's rules (https://www.kevdu.co/reads/empty-states), and is live on `/posts`: repeat the search in quotes, name the filters and how many posts they hide, and offer one way out or none. Sizes measured from Profound's Projects.
+
+**Small details** (30 Dec). The user was offered these and left out Trash:
+- Every press of Delete takes a post, even while the last one is fading. Holding it down doesn't.
+- ⌘Z steps back through what went to Trash, for as long as the page is loaded. Publishing and other changes aren't part of it.
+- Coming back from a post finds the same rows at the same height, with the one you opened focused if it's still in view.
+- A click outside a row menu, Sort or a filter only closes it (`src/lib/press-away.ts`, shared with Sign in). Media uses these menus too.
+- Messages name the post. Long titles lose their middle.
+- Samples keep their age (`age` in the store). A list saved before 30 Dec needs "Start again" once.
 
 **Sidebar:** matches Profound's sizes, collapses with ⌘B to Profound's icon layout (a first version kept every icon in place, and the user found the empty heading gaps unintuitive), fills the selected icon, and shows a "+" on Posts on hover. It has no Help button or inbox, because there's nothing for them to open yet. Removing the inbox was our call, after the user found the top too busy.

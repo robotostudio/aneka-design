@@ -34,7 +34,6 @@ import { Notices, SaveStatus, type Notice } from "./save-status";
 import { openRecord } from "./samples";
 import { SlashMenu } from "./slash-menu";
 import { edit, getState, hasUnpublishedChanges, isBlank, isOpen, landPublish, saveNow, start, useWrite, whenLeaving, type Post as PostContent, type Published, type State as WriteState } from "./store";
-import { Tooltips } from "./tooltips";
 import { setOthers } from "./url";
 import { UrlField } from "./url-field";
 import s from "./write.module.css";
@@ -443,7 +442,6 @@ function Post({ insight, ask, lab }: Pick<Props, "insight" | "ask" | "lab">) {
       <SelectionMenu editor={editor} hidden={!!linking || asking} onLink={openLink} onAsk={ask ? () => setAsking(true) : undefined} />
       <TableMenu editor={editor} />
       {linking && <LinkPopover editor={editor} linking={linking} onClose={closeLink} />}
-      <Tooltips />
       {picking && (
         <MediaPicker
           kind={picking}

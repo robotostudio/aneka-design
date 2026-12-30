@@ -28,6 +28,8 @@ export type RowProps = {
   renaming: boolean;
   menu: MenuItem[][];
   onFocus: () => void;
+  /** Opened in this tab, so the list can be found again on the way back. */
+  onOpen: () => void;
   onHover: () => void;
   onSelect: (event: MouseEvent) => void;
   onStar: () => void;
@@ -140,7 +142,7 @@ function Rename({ post, onRename }: Pick<RowProps, "post" | "onRename">) {
 }
 
 function Title({ ring, ...props }: RowProps & { ring: string }) {
-  const { post, current, renaming, making, onFocus } = props;
+  const { post, current, renaming, making, onFocus, onOpen } = props;
   if (renaming) return <Rename {...props} />;
   return (
     <Link
@@ -150,6 +152,7 @@ function Title({ ring, ...props }: RowProps & { ring: string }) {
       tabIndex={current ? 0 : -1}
       title={post.title.length > 70 ? post.title : undefined}
       onFocus={onFocus}
+      onClick={(event) => !(event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) && onOpen()}
       className={`min-w-0 truncate font-medium outline-none after:absolute after:inset-0 ${ring} focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-text-tertiary ${post.title ? "" : "text-text-secondary"}`}
     >
       {making?.stage === "writing"
@@ -194,7 +197,7 @@ function Star({ post, current, onStar }: RowProps) {
     <button
       type="button"
       aria-label={`${post.starred ? "Remove" : "Add"} ${nameOf(post)} ${post.starred ? "from" : "to"} favorites`}
-      title={post.starred ? "Remove from favorites" : "Add to favorites"}
+      data-tip={post.starred ? "Remove from favorites" : "Add to favorites"}
       tabIndex={current ? 0 : -1}
       onClick={onStar}
       className={`${action} ${post.starred ? "" : "opacity-0 group-focus-within:opacity-100 group-hover:opacity-100"}`}
