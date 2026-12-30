@@ -309,6 +309,9 @@ export function FileDialog({
               onKeyDown={(event) => event.key === "Enter" && event.currentTarget.blur()}
               className="h-7 min-w-0 grow truncate rounded-8 bg-transparent px-2 text-[14px] leading-5 font-medium outline-none hover:bg-bg-secondary focus:bg-control-bg focus:shadow-ring"
             />
+            <button type="button" aria-label="Move to Trash" data-tip="Move to Trash" data-keys="⌫" onClick={onDelete} className={`mr-1 ${step}`}>
+              <Icon name="trash" />
+            </button>
             <button type="button" aria-label="Close" data-tip="Close" data-keys="Esc" onClick={leave} className={step}>
               <Icon name="close" />
             </button>
@@ -328,17 +331,15 @@ export function FileDialog({
                 className={`mt-1 resize-none py-2 ${field}`}
               />
             </div>
-            <div className="mt-auto flex flex-col gap-1 text-[12px] leading-4 text-text-secondary">
-              <span className="break-all">{item.name}</span>
+          </div>
+          {/* No main button here, because everything saves by itself. Trash is a small icon at the top, not where one would be. */}
+          <footer className="flex shrink-0 items-end justify-between gap-3 border-t border-fill-quaternary p-4">
+            <div className="flex min-w-0 flex-col gap-1 text-[12px] leading-4 text-text-secondary">
+              <span className="truncate">{item.name}</span>
               <span className="tabular-nums">{facts.filter(Boolean).join(" · ")}</span>
               <span role="status">{saved || `${item.by} · ${ago(item.at)}`}</span>
             </div>
-          </div>
-          <footer className="flex shrink-0 justify-between border-t border-fill-quaternary p-4">
             <CopyLink item={item} />
-            <Button mode="ghost" start={<Icon name="trash" />} onClick={onDelete}>
-              Move to Trash
-            </Button>
           </footer>
         </div>
       </div>

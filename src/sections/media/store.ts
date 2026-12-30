@@ -84,6 +84,23 @@ function here(address: string) {
   return id && saves.has(`/samples/${id}-1600.webp`) ? `/samples/${id}-${Number(width) > 640 ? 1600 : 640}.webp` : address;
 }
 
+/**
+ * Samples always look as old as they were meant to, so a demo never opens on week-old files. What was really uploaded
+ * in the last hour stays above them, as in Posts.
+ */
+function fresh(saved: MediaItem[]) {
+  const now = Date.now();
+  const dates = new Map(sampleLibrary().map((item) => [item.id, item.at]));
+  // Its id is from when the sample workspace was Acme.
+  dates.set("sample-acme-logo-light.png", dates.get("sample-roboto-logo-light.png") ?? now);
+  const recent = saved.filter((item) => !dates.has(item.id) && now - item.at < 60 * 60_000).map((item) => item.at);
+  const under = Math.min(now, ...recent.map((at) => at - 1000));
+  return saved.map((item) => {
+    const at = dates.get(item.id);
+    return at === undefined ? item : { ...item, at: Math.min(at, under) };
+  });
+}
+
 async function start() {
   let saved: MediaItem[] | undefined;
   try {
@@ -96,7 +113,7 @@ async function start() {
   const files = saved.some((item) => item.local) ? await readFiles() : new Map<string, Blob>();
   commit([
     ...(items ?? []),
-    ...saved.flatMap((item) => {
+    ...fresh(saved).flatMap((item) => {
       // The sample workspace used to be Acme. The id stays, for posts that use it.
       if (item.id === "sample-acme-logo-light.png") {
         const logo = sampleLibrary().find(({ name }) => name === "roboto-logo-light.png");
