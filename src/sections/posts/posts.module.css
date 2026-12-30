@@ -1,0 +1,101 @@
+/* Kevin Dukkon's removal: blur, shrink, fade. Then the gap closes. Media uses the same. */
+.leaving {
+  filter: blur(8px);
+  opacity: 0;
+  transform: scale(0.92);
+  transition:
+    filter 220ms ease-out,
+    opacity 220ms ease-out,
+    transform 220ms ease-out;
+}
+.toast {
+  animation: rise 200ms cubic-bezier(0.165, 0.84, 0.44, 1);
+}
+/* A draft the Ask bar is writing: words arrive one by one, the cover develops, then the highlight wears off. */
+.word {
+  animation: arrive 420ms ease-out backwards;
+}
+.develop {
+  animation: develop 700ms ease-out;
+}
+.arrive {
+  animation: arrive 300ms ease-out;
+}
+.landed {
+  animation: landed 1.6s ease-in-out;
+}
+/* Going live: the ring draws, it fills green, and the tick lands last. */
+.ring {
+  animation: draw 1s cubic-bezier(0.4, 0, 0.2, 1) backwards;
+}
+.fill {
+  transform-origin: center;
+  animation: fill 320ms ease-out;
+}
+.tick {
+  animation: draw 280ms ease-out 260ms backwards;
+}
+.skeleton {
+  animation: pulse 2s ease-in-out infinite;
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    filter: blur(4px);
+    transform: translateY(8px);
+  }
+}
+@keyframes arrive {
+  from {
+    opacity: 0;
+    filter: blur(4px);
+  }
+}
+@keyframes develop {
+  from {
+    opacity: 0;
+    filter: blur(8px);
+  }
+}
+@keyframes draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes fill {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+@keyframes landed {
+  from,
+  40% {
+    background-color: var(--color-bg-secondary);
+  }
+}
+@keyframes pulse {
+  50% {
+    opacity: 0.5;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .leaving {
+    filter: none;
+    transform: none;
+    transition: none;
+  }
+  .toast,
+  .word,
+  .develop,
+  .arrive,
+  .ring,
+  .fill,
+  .tick,
+  .skeleton {
+    animation: none;
+  }
+}

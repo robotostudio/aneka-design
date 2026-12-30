@@ -38,6 +38,8 @@
   --radius-12: 12px;
   --radius-16: 16px;
   --shadow-ring: 0 0 0 1px #d6d5d41f;
+  /* Measured from Profound's menus. */
+  --shadow-menu: 0 8px 32px 0 #0000001a, 0 0 0 1px #d6d5d41f;
   --shadow-popover: 0 12px 32px 0 #00000066, 0 0 0 1px #d6d5d41f;
 }
 
