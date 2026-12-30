@@ -7,6 +7,7 @@ import { openApp, warm } from "./open-app";
 export type Step = "email" | "password" | "sent";
 
 export const MIN_PASSWORD = 8;
+export const isRight = (password: string) => password.length >= MIN_PASSWORD;
 const CHECK_EMAIL_MS = 600;
 const CHECK_PASSWORD_MS = 700;
 const MAX_TRIES = 3;
@@ -14,7 +15,8 @@ const WAIT_SECONDS = 20;
 
 /**
  * The faked sign-in. Nothing typed here is stored or sent.
- * Any email works. Any password works except "wrong", which shows the error.
+ * Any email works. So does any password of 8 characters or more. A shorter one
+ * can't be real, because choosing a password asks for 8, so it shows the error.
  */
 export function useSignIn() {
   const router = useRouter();
@@ -78,7 +80,7 @@ export function useSignIn() {
     }
     if (!password) return fail("Enter your password.", passwordRef.current);
     check(CHECK_PASSWORD_MS, () => {
-      if (password !== "wrong") return openApp(router, "/posts");
+      if (isRight(password)) return openApp(router, "/posts");
       tries.current += 1;
       if (tries.current < MAX_TRIES)
         return fail("That password isn’t right. Try again.", passwordRef.current);

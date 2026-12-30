@@ -29,7 +29,7 @@ const blank: Frame = {
   note: "",
   listed: false,
   published: false,
-  ms: 900,
+  ms: 600,
 };
 
 /** Uneven on purpose. People pause between words and rush the middles. */
@@ -55,9 +55,9 @@ const typingTitle = (typed: string) => ({ ...blank, title: typed });
 const slip = "How we prcie";
 const kept = "How we pr";
 
-const written: Frame = { ...blank, title, body, note: "Saved", rest: true, ms: 1500 };
-const attached: Frame = { ...written, beat: "media", upload: 1, ms: 1900 };
-const listed: Frame = { ...attached, beat: "posts", note: "", listed: true, rest: false, ms: 1500 };
+const written: Frame = { ...blank, title, body, note: "Saved", rest: true, ms: 900 };
+const attached: Frame = { ...written, beat: "media", upload: 1, ms: 1200 };
+const listed: Frame = { ...attached, beat: "posts", note: "", listed: true, rest: false, ms: 1050 };
 
 const uploading = Array.from({ length: 15 }, (_, i): Frame => {
   const upload = (i / 14) ** 1.3;
@@ -66,23 +66,23 @@ const uploading = Array.from({ length: 15 }, (_, i): Frame => {
     upload,
     note: `Uploading · ${Math.round(upload * 100)}%`,
     rest: false,
-    ms: 110,
+    ms: 75,
   };
 });
 
 export const story: Frame[] = [
   { ...blank, rest: true },
   // One small slip, noticed and fixed.
-  ...type(slip, 82, typingTitle).map((f, i) => (i === slip.length - 1 ? { ...f, ms: 260 } : f)),
-  ...["How we prci", "How we prc", kept].map((typed) => ({ ...typingTitle(typed), ms: 75 })),
-  ...type(title.slice(kept.length), 82, (typed) => typingTitle(kept + typed)),
-  { ...typingTitle(title), ms: 320 },
-  ...type(body, 21, (typed) => ({ ...typingTitle(title), body: typed })),
-  { ...written, note: "Saving", rest: false, ms: 650 },
+  ...type(slip, 60, typingTitle).map((f, i) => (i === slip.length - 1 ? { ...f, ms: 220 } : f)),
+  ...["How we prci", "How we prc", kept].map((typed) => ({ ...typingTitle(typed), ms: 60 })),
+  ...type(title.slice(kept.length), 60, (typed) => typingTitle(kept + typed)),
+  { ...typingTitle(title), ms: 220 },
+  ...type(body, 14, (typed) => ({ ...typingTitle(title), body: typed })),
+  { ...written, note: "Saving", rest: false, ms: 450 },
   written,
-  { ...attached, upload: 0, note: "Uploading · 0%", rest: false, ms: 500 },
+  { ...attached, upload: 0, note: "Uploading · 0%", rest: false, ms: 380 },
   ...uploading,
   attached,
   listed,
-  { ...listed, published: true, rest: true, ms: 4200 },
+  { ...listed, published: true, rest: true, ms: 3000 },
 ];
