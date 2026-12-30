@@ -35,6 +35,17 @@ Decisions by the user that apply across sections. Newest at the bottom of each l
 - The AI Marketer bar from Posts is the default on every page that has one, Write included. Use `Composer` in `src/sections/posts/ask/composer.tsx`, and don't rebuild it from Profound's. (30 Dec)
 - "No posts yet" is a typewriter you can use: type a title, pull the page out and it becomes the post. It keeps Profound's 13px heading, and it's live at `/posts`. (30 Dec)
 
+## Write
+
+- The editor with the content gap chip is live at `/write`. `/write?post=<id>` opens a post, and `/write` starts a new one. (30 Dec)
+- Write starts as a close match to Profound's own editor, Documents, then adds what a post needs. (29 Dec)
+- Publishing is in the demo, as a light version: publish, live, and publish changes. Scheduling, review, history and preview stay out. (29 Dec)
+- The demo shows one Profound insight inside a post, once the basics feel good. (29 Dec)
+- The post's URL should be visible and hard to get wrong, without solving problems nobody has. (30 Dec)
+- The AI Marketer bar is live at `/write`, and takes you through its changes one at a time. Nothing changes until you keep it. (30 Dec)
+- That insight is a "Content gap" chip beside the section, with the explanation in a pop-up. It animates once, when it comes into view. (30 Dec)
+- Look at Write again when `docs/research/profound-taste.md` is in. (29 Dec)
+
 ## Sidebar
 
 - Posts comes first, above Pages. (28 Dec)

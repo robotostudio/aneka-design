@@ -1,0 +1,183 @@
+.arrive {
+  animation: arrive 200ms ease-out 400ms both;
+}
+.key {
+  font-size: 12px;
+}
+@keyframes arrive {
+  from {
+    opacity: 0;
+    filter: blur(4px);
+  }
+}
+
+/* The chip and the buttons beside the text move with it when lines close up. */
+.page[data-gliding] [data-float] {
+  transition: top 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.editor {
+  --gone: color-mix(in oklab, var(--color-red-base) 75%, transparent);
+  --new: color-mix(in oklab, var(--color-green-base) 15%, transparent);
+
+  /* The light passes over each paragraph once, in order, as it's read. */
+  :global(.ai-reading) {
+    background: linear-gradient(100deg, var(--color-text-primary) 42%, var(--color-text-tertiary) 50%, var(--color-text-primary) 58%) 100% 0 / 300% 100%;
+    background-clip: text;
+    color: transparent;
+    animation: read 900ms ease-in-out both;
+  }
+
+  /* Crossed out by a line that draws itself, across as many lines of text as it needs. */
+  :global(.ai-remove) {
+    background: linear-gradient(var(--gone), var(--gone)) 0 54% / 100% 1px no-repeat;
+    color: var(--color-text-tertiary);
+    animation: strike 240ms ease-out backwards;
+  }
+  :global(.ai-add) {
+    border-radius: 3px;
+    background: var(--new);
+    text-decoration: none;
+    animation: mark 200ms ease-out backwards;
+  }
+  /* The space between the old words and the new. */
+  :global(.ai-remove + .ai-add) {
+    margin-left: 4px;
+  }
+  /* Only for the clean view, where a cut would leave no trace. */
+  :global(.ai-cut) {
+    display: none;
+  }
+  :global(.ai-block) {
+    margin: 12px -12px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    background: color-mix(in oklab, var(--color-green-base) 9%, transparent);
+    animation: mark 200ms ease-out backwards;
+  }
+  :global(.ai-block) > :first-child {
+    margin-top: 0;
+  }
+  :global(.ai-block) > :last-child {
+    margin-bottom: 0;
+  }
+  :global(.ai-word) {
+    animation: mark 200ms ease-out backwards;
+  }
+  :global(.ai-title) {
+    color: var(--color-text-secondary);
+  }
+  :global(.ai-replaced) {
+    display: none;
+  }
+  :global(.ai-settle) {
+    border-radius: 3px;
+    animation: settle 900ms ease-out both;
+  }
+
+  /* Kept: the old words go. Discarded: the new ones go, and the line lets go of the old. */
+  [data-leaving="keep"] :global(.ai-remove),
+  [data-leaving="discard"] :global(.ai-add),
+  [data-leaving="discard"]:global(.ai-block) {
+    animation: leave 180ms ease-out both !important;
+    animation-delay: 0ms !important;
+  }
+  [data-leaving="discard"] :global(.ai-remove) {
+    color: inherit;
+    animation: release 180ms ease-out both !important;
+    animation-delay: 0ms !important;
+  }
+}
+
+/* Clean: it reads as if every change were made. */
+.page[data-view="clean"] {
+  :global(.ai-remove + .ai-add) {
+    margin-left: 0;
+  }
+  :global(.ai-remove) {
+    display: none;
+  }
+  :global(.ai-cut) {
+    display: inline-block;
+    width: 2px;
+    height: 14px;
+    margin-inline: 2px;
+    border-radius: 1px;
+    background: var(--gone);
+    vertical-align: -2px;
+    animation: mark 200ms ease-out backwards;
+  }
+}
+.page[data-view="clean"][data-side="before"] {
+  :global(.ai-remove) {
+    display: inline;
+    border-radius: 3px;
+    background: color-mix(in oklab, var(--color-red-base) 14%, transparent);
+    color: inherit;
+    animation: none;
+  }
+  :global(:is(.ai-add, .ai-cut, .ai-block)) {
+    display: none;
+  }
+}
+
+/* One at a time: the rest of the post steps back. */
+.page[data-view="step"] :global(.tiptap) > * {
+  transition: opacity 200ms ease-out;
+}
+.page[data-view="step"] :global(.tiptap):has(:global([data-current])) > :not(:global([data-current]), :has(:global([data-current]))) {
+  opacity: 0.45;
+}
+
+@keyframes read {
+  to {
+    background-position: 0 0;
+  }
+}
+@keyframes strike {
+  from {
+    background-size: 0 1px;
+    color: var(--color-text-primary);
+  }
+}
+@keyframes release {
+  to {
+    background-size: 0 1px;
+  }
+}
+@keyframes mark {
+  from {
+    opacity: 0;
+    filter: blur(3px);
+  }
+}
+@keyframes leave {
+  to {
+    opacity: 0;
+    filter: blur(4px);
+  }
+}
+@keyframes settle {
+  from {
+    background: color-mix(in oklab, var(--color-green-base) 15%, transparent);
+  }
+  to {
+    background: transparent;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .arrive,
+  .editor :global(:is(.ai-remove, .ai-add, .ai-block, .ai-word, .ai-settle, .ai-cut)) {
+    animation: none;
+  }
+  .editor :global(.ai-reading) {
+    background: none;
+    color: inherit;
+    animation: none;
+  }
+  .page[data-view="step"] :global(.tiptap) > *,
+  .page[data-gliding] [data-float] {
+    transition: none;
+  }
+}

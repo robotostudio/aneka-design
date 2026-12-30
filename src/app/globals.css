@@ -16,6 +16,8 @@
   --color-text-primary: #ecebe9;
   --color-text-secondary: #aaa8a5;
   --color-text-tertiary: #898784;
+  /* Placeholders and disabled text. */
+  --color-text-quaternary: #676563;
   --color-text-inverse: #0f0e0d;
   --color-text-link: #54a2ff;
   --color-green-base: oklch(79.2% 0.209 151.7);

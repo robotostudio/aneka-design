@@ -56,6 +56,7 @@ let listening = false;
 let leaving: ((last: State) => void) | undefined;
 let revision = 0;
 let timer: ReturnType<typeof setTimeout> | undefined;
+let publishTimer: ReturnType<typeof setTimeout> | undefined;
 const listeners = new Set<() => void>();
 
 function set(patch: Partial<State>) {
@@ -68,12 +69,14 @@ function subscribe(listener: () => void) {
   return () => listeners.delete(listener);
 }
 
-/** Called with the last words of a post when another one opens before they saved. */
+/** Called with how a post was left, when another one opens before it had saved or gone live. */
 export const whenLeaving = (tell?: (last: State) => void) => {
   leaving = tell;
 };
 
 export const getState = () => state;
+/** False once another post has taken its place, which happens before the last one has finished closing. */
+export const isOpen = (draft: string) => key === draft;
 export const useWrite = () => useSyncExternalStore(subscribe, getState, getState);
 
 export function isBlank({ title, body }: Post) {
@@ -94,14 +97,26 @@ function keepInBrowser() {
   }
 }
 
+/** Leaving doesn't stop a publish that's on its way, so it goes live as you go. Returns true if there was one. */
+export function landPublish() {
+  clearTimeout(publishTimer);
+  if (!state.publishing) return false;
+  const online = state.connection === "online";
+  // Nobody's told, because this can run while React is rendering, and the post is closing anyway.
+  state = { ...state, publishing: false, published: online ? publishedAs(state.post, state.published) : state.published };
+  if (online) keepInBrowser();
+  return online;
+}
+
 export function start(draft: string, first: Post = blankPost, published?: Published) {
   if (key === draft) return;
-  if (leaving) {
+  const landed = landPublish();
+  if (leaving && (landed || state.dirty)) {
     const [tell, last] = [leaving, state];
     // This runs while React is rendering, so the list hears about it just after.
     queueMicrotask(() => tell(last));
-    leaving = undefined;
   }
+  leaving = undefined;
   key = draft;
   clearTimeout(timer);
   state = {
@@ -184,6 +199,7 @@ export function setConnection(connection: Connection) {
 
 export function load(post: Post) {
   clearTimeout(timer);
+  clearTimeout(publishTimer);
   revision++;
   set({
     post,
@@ -202,7 +218,7 @@ export function load(post: Post) {
 
 export function publish() {
   set({ publishing: true });
-  setTimeout(() => {
+  publishTimer = setTimeout(() => {
     // Lost the connection, or typed more, while it was going out.
     if (state.connection !== "online") return set({ publishing: false });
     set({ publishing: false, published: publishedAs(state.post, state.published) });
