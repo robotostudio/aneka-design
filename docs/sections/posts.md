@@ -77,10 +77,10 @@ Both share one screen, `src/sections/posts/posts-screen.tsx`, so search, filters
 
 **Small details** (30 Dec). The user was offered these and left out Trash:
 - Every press of Delete takes a post, even while the last one is fading. Holding it down doesn't.
-- ⌘Z steps back through what went to Trash, for as long as the page is loaded. Publishing and other changes aren't part of it.
+- ⌘Z steps back through what went to Trash, for as long as the page is loaded. It also catches a post that's still fading. Publishing and other changes aren't part of it.
 - Coming back from a post finds the same rows at the same height, with the one you opened focused if it's still in view.
 - A click outside a row menu, Sort or a filter only closes it (`src/lib/press-away.ts`, shared with Sign in). Media uses these menus too.
 - Messages name the post. Long titles lose their middle.
-- Samples keep their age (`age` in the store). A list saved before 30 Dec needs "Start again" once.
+- Samples keep their age (`age` in the store). Anything really edited in the last hour stays above them. A list saved before 30 Dec needs "Start again" once.
 
 **Sidebar:** matches Profound's sizes, collapses with ⌘B to Profound's icon layout (a first version kept every icon in place, and the user found the empty heading gaps unintuitive), fills the selected icon, and shows a "+" on Posts on hover. It has no Help button or inbox, because there's nothing for them to open yet. Removing the inbox was our call, after the user found the top too busy.

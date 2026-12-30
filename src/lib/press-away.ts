@@ -25,7 +25,11 @@ function swallowPress() {
 export function onPressAway(inside: (HTMLElement | null)[], close: () => void) {
   const press = (event: PointerEvent) => {
     if (inside.some((element) => element?.contains(event.target as Node))) return;
-    if (event.button === 0) swallowPress();
+    if (event.button === 0) {
+      // The press itself too, or something that acts on it, like the AI Marketer bar, still would.
+      event.stopPropagation();
+      swallowPress();
+    }
     close();
   };
   document.addEventListener("pointerdown", press, true);

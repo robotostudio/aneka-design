@@ -258,6 +258,8 @@ export function PostsScreen({
 
   /** Rows can leave together, so pressing Delete three times takes three posts. */
   const going = useRef(new Set<string>());
+  /** Still fading, latest last, so ⌘Z can catch them before they reach Trash. */
+  const fading = useRef<{ ids: string[]; timer: ReturnType<typeof setTimeout> }[]>([]);
   function trash(asked: string[]) {
     const ids = asked.filter((id) => !going.current.has(id));
     if (!ids.length) return;
@@ -269,8 +271,9 @@ export function PostsScreen({
     if (list.current?.contains(document.activeElement) || document.activeElement === document.body) focusRow(next?.id);
     setLeaving((now) => [...now, ...ids]);
     const text = `Moved ${called(ids)} to Trash`;
-    setTimeout(
+    const timer = setTimeout(
       () => {
+        fading.current = fading.current.filter((each) => each.ids !== ids);
         moveToTrash(ids);
         ids.forEach((id) => going.current.delete(id));
         setLeaving((now) => now.filter((id) => !ids.includes(id)));
@@ -285,6 +288,17 @@ export function PostsScreen({
       },
       matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 220,
     );
+    fading.current.push({ ids, timer });
+  }
+
+  /** The latest to go, even if it's still on its way. */
+  function takeBackLast() {
+    const last = fading.current.pop();
+    if (!last) return bringBack();
+    clearTimeout(last.timer);
+    last.ids.forEach((id) => going.current.delete(id));
+    setLeaving((now) => now.filter((id) => !last.ids.includes(id)));
+    return last.ids;
   }
 
   // ⌘Z steps back through what went to Trash, long after the message has gone.
@@ -292,7 +306,7 @@ export function PostsScreen({
     const onKey = (event: globalThis.KeyboardEvent) => {
       const typing = event.target instanceof HTMLElement && event.target.closest("input, textarea, dialog, [contenteditable]");
       if (event.key.toLowerCase() !== "z" || !(event.metaKey || event.ctrlKey) || event.shiftKey || event.altKey || typing) return;
-      const ids = bringBack();
+      const ids = takeBackLast();
       if (!ids) return;
       event.preventDefault();
       setToast({ text: `Brought back ${called(ids)}` });

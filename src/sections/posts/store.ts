@@ -73,8 +73,16 @@ function keep(storage: Storage, key: string, value: unknown) {
   }
 }
 
-/** Samples keep their age, so a demo never opens on a week-old list. */
-const fresh = (posts: Post[]) => posts.map((post) => (post.age === undefined ? post : { ...post, at: Date.now() - post.age * 60_000 }));
+/**
+ * Samples keep their age, so a demo never opens on a week-old list. What you've really edited in the last hour stays
+ * above them, or a sample that's always "just now" would jump over it on every reload.
+ */
+function fresh(posts: Post[]) {
+  const now = Date.now();
+  const recent = posts.filter((post) => post.age === undefined && now - post.at < 60 * 60_000).map((post) => post.at);
+  const under = Math.min(now, ...recent.map((at) => at - 1000));
+  return posts.map((post) => (post.age === undefined ? post : { ...post, at: Math.min(now - post.age * 60_000, under) }));
+}
 
 function subscribe(listener: () => void) {
   listeners.add(listener);
