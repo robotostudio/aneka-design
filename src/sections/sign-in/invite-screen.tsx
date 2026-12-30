@@ -83,9 +83,9 @@ export function InviteScreen() {
         }}
       >
         <div className={s.step} data-place={onPassword ? "before" : "on"} aria-hidden={onPassword}>
-          <h1 className={headingStyle}>What&apos;s your name?</h1>
+          <h1 className={headingStyle}>What’s your name?</h1>
           <p className="mt-4 text-[14px] leading-6 text-text-secondary">
-            You&apos;re joining <span className="text-text-primary">{invite.project}</span>.
+            You’re joining <span className="text-text-primary">{invite.project}</span>.
           </p>
           <div className="mt-10 grid grid-cols-[minmax(0,1fr)_90px] items-end gap-2">
             <div className="flex min-w-0 flex-col gap-2">
@@ -120,7 +120,7 @@ export function InviteScreen() {
 
         <div className={s.step} data-place={onPassword ? "on" : "after"} aria-hidden={!onPassword}>
           <h1 className={headingStyle}>Choose a password</h1>
-          <p className="mt-4 text-[14px] leading-6 text-text-secondary">You&apos;ll use it with this email to sign in.</p>
+          <p className="mt-4 text-[14px] leading-6 text-text-secondary">You’ll use it with this email to sign in.</p>
           <div className="mt-10 mb-8 flex flex-col gap-2">
             <Label htmlFor="email">Email</Label>
             <LockedEmail email={invite.email} />

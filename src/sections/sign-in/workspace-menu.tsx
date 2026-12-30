@@ -5,6 +5,7 @@ import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { Button } from "@/components/button";
 import { Icon } from "@/components/icon";
 import { WorkspaceMark } from "@/components/workspace-mark";
+import { onPressAway } from "@/lib/press-away";
 import { Dialog } from "./dialog";
 import { account, resetSession, useSession } from "./session";
 
@@ -80,13 +81,12 @@ export function WorkspaceMenu() {
     element.showPopover();
     // Only the keyboard needs a row picked out. With a mouse, nothing is highlighted yet.
     (byKeyboard.current ? element.querySelector("button") : element)?.focus();
-    const closeOutside = (event: PointerEvent) => {
-      const target = event.target as Node;
-      if (!element.contains(target) && !trigger.contains(target)) setOpen(false);
-    };
-    document.addEventListener("pointerdown", closeOutside);
+    const stopListening = onPressAway([element, trigger], () => {
+      setOpen(false);
+      trigger.focus({ preventScroll: true });
+    });
     return () => {
-      document.removeEventListener("pointerdown", closeOutside);
+      stopListening();
       if (element.matches(":popover-open")) element.hidePopover();
     };
   }, [open]);
@@ -177,7 +177,7 @@ export function WorkspaceMenu() {
         <Dialog
           title="Log out before it saves?"
           initialFocus={stay}
-          description="Your latest words haven't saved yet. They're kept in this browser, and will save when you open the post here again."
+          description="Your latest words haven’t saved yet. They’re kept in this browser, and will save when you open the post here again."
           onClose={() => setConfirming(false)}
           footer={
             <>
