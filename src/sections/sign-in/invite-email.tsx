@@ -9,7 +9,7 @@ export function InviteEmail({ linkHref }: { linkHref: string }) {
       body={`${invite.fromFirstName} wants you to write and edit posts with the team.`}
       action="Accept invite"
       href={linkHref}
-      footnote={`It works once, for 7 days. If you don't know ${invite.fromFirstName}, you can ignore it.`}
+      footnote={`It works once, for 7 days. If you don’t know ${invite.fromFirstName}, you can ignore it.`}
     />
   );
 }
