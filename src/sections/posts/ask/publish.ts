@@ -1,4 +1,5 @@
 import { workspace } from "@/lib/workspace";
+import { publishedAs } from "@/sections/write/store";
 import { copyKey, letGo } from "../start-post";
 import { setMaking, update, type Post } from "../store";
 
@@ -14,8 +15,7 @@ export function goLive(post: Post): Before {
   if (kept) {
     try {
       const copy = JSON.parse(kept);
-      const { title, slug, body } = copy.post;
-      localStorage.setItem(copyKey(post.id), JSON.stringify({ ...copy, published: { title, slug, body, at: Date.now() } }));
+      localStorage.setItem(copyKey(post.id), JSON.stringify({ ...copy, published: publishedAs(copy.post, copy.published) }));
     } catch {
       // Write will start again from the list's version.
     }

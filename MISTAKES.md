@@ -8,6 +8,7 @@ Newest first.
 
 ## Process
 
+- **29 Dec, Write. Broke the dev server for every section.** A CSS module used `.editor :global { … }`, which Turbopack can't read, and sign-in, posts and media all returned 500 until it was fixed. → Write `:global(.name)` around each class, and load your page straight after adding a stylesheet, before anything else.
 - **29 Dec, Posts. Changed something in Profound's live account.** Clicked by screen position while the window was resizing, hit the star instead of the menu, and favorited a colleague's document. Undone straight away. → In the live product, find the element first and click that, never a position from an older screenshot.
 - **29 Dec, setup. Let backend specs into the design briefs.** The section briefs listed the auth library, file rules and server parts of tickets. → Design what people see and do. Fake the rest.
 - **29 Dec, setup. Treated the Paper screens as the spec.** Planned to rebuild an agent's first pass screen by screen. → Ask whether the user has refined a design before building from it.
@@ -16,6 +17,9 @@ Newest first.
 
 ## Design
 
+- **30 Dec, Write. Took "a little bit" as "a lot".** The user found the URL chip a little prominent, so I removed its fill, outline and brightness together, and it became easy to miss. The content gap note had swung the same way. → For "a little", change one thing, look, and stop there.
+- **30 Dec, Write. Made the feature that sells the product an unlabelled grey ring.** The user didn't notice it, and couldn't tell what it was for. → Something new has to say what it is and why it matters before anyone hovers or clicks. Save quiet icons for things people already know. Then I overcorrected and left the whole explanation open beside the text, which was too much. → Start with a few words, and keep the explanation one click away.
+- **30 Dec, Write. A hover preview looked like a bug.** Hovering "Add section" drew a blue line in the post, half hidden behind the card, with nothing to say what it was. → A hover should only change the thing you're pointing at. If a preview needs explaining, or something covers it, leave it out.
 - **30 Dec, Posts. Drew an illustration with rounded corners.** I'd just studied Mariana's cabinet, which is all sharp edges and seen from above, and still drew ours flat and soft. → Before drawing after a reference, write down its corners, angle, line weight and fills, and check the drawing against each one.
 - **29 Dec, Posts. Changed the animation the user had just said they loved.** Asked to refine it, I replaced its slow shimmer with a quicker effect of my own, and it felt too fast. → When someone loves how something moves, keep its speed and shape, and refine what's around it. Then I copied Cosmos's number of seconds but not its rhythm, so sentences changed while the light was halfway through. Watch how the parts line up, not only how long each one takes.
 - **29 Dec, Posts. Made live and draft look the same.** Both were small grey icons, for the sake of quiet, and the user couldn't tell what was live. → Quiet is for what doesn't matter. Give the one thing people look for the contrast, and check it by glancing at the whole list.
@@ -25,5 +29,6 @@ Newest first.
 
 ## UI bugs
 
+- **29 Dec, Write. Fast typing after Enter landed in the wrong field.** The editor's focus command waits a frame. → When a key moves the cursor, focus straight away, and test by typing without a pause.
 - **29 Dec, Posts. Filtering to a short list made the header jump.** I'd only tried a filter that left a long list, then said the filters stay put. Scroll anchoring and the shorter page both moved the scroll, which read as scrolling up. → Test anything tied to scrolling with one result and with none, and turn off `overflow-anchor` where a list changes under a sticky bar.
 - **28 Dec, menus. Divider touched the highlighted row.** The same bug was in three menus. → Give dividers equal space above and below, and when you fix a bug, look for it everywhere else.

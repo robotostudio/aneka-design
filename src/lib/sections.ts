@@ -70,7 +70,18 @@ export const sections: Section[] = [
     title: "Write",
     href: "/write",
     scope: "New post, editor, saving, URL",
-    iterations: [],
+    iterations: [
+      {
+        name: "The pricing post, with states to try",
+        href: "/lab/write/insight",
+        note: "The pick, plus offline, failed saves and a messy paste. Starts with a content gap",
+      },
+      {
+        name: "Without the content gap",
+        href: "/lab/write/documents",
+        note: "The same editor, before the chip was added",
+      },
+    ],
   },
   {
     id: "media",

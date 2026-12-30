@@ -13,8 +13,7 @@ import s from "./sidebar.module.css";
 /** An entry without an href has no screen in the demo, so it can't be clicked. */
 type NavEntry = { label: string; icon: IconName; count?: number; href?: string; add?: { label: string; href: string } };
 
-// The lab version, until the user picks one. Then it becomes /write.
-const writeHref = "/lab/write/documents";
+const writeHref = "/write";
 
 const project: NavEntry[] = [
   { label: "Media", icon: "image", count: 22, href: "/media" },
