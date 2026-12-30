@@ -66,3 +66,9 @@ To demo: any email and any password work. The password `wrong` shows the error, 
 - The dots follow Profound's measured grid: even, dim, no glow.
 - Signing in opens the card out into the app with a browser view transition (`open-app.ts`). Without support it just goes there.
 - The rows match the real list (`src/sections/posts/row.tsx`): spacing, titles, photos and status marks. If that row changes, change the panel too. Photos come from Lorem Picsum, so the page needs the internet.
+
+**Small details** (30 Dec). The user said yes to all of these:
+
+- A click outside the workspace or language menu only closes it. `src/lib/press-away.ts` does this, and other menus can use it. Palermo's menus let the click through, so this is on purpose.
+- "Caps Lock is on" shows under every password field, beside any hint or error. Browsers only report it with a key or a press, so it can't show before the first one.
+- Text people read uses curly apostrophes, and the panel says "just now" as the list does.

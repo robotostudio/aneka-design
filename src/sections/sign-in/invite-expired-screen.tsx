@@ -36,7 +36,7 @@ export function InviteExpiredScreen() {
           {[
             `Ask ${invite.fromFirstName} for a new invite`,
             <Spinner key="spinner" />,
-            <Done key="asked">We&apos;ve asked {invite.fromFirstName}</Done>,
+            <Done key="asked">We’ve asked {invite.fromFirstName}</Done>,
           ]}
         </MorphButton>
       </div>
