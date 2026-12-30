@@ -8,6 +8,7 @@ Decisions by the user that apply across sections. Newest at the bottom of each l
 - Follow Profound's design system and product patterns. (28 Dec)
 - Demo scope comes from the January 6 milestone in Linear. Publishing, scheduling, review, history and preview have no demo ticket. (28 Dec)
 - Leave tech lead questions out of reports. (28 Dec)
+- The sample workspace is Roboto Studio, with its R mark, robotostudio.com addresses and logo in Media. Use it wherever sample content needs a company, and keep it subtle. Name and domain come from `src/lib/workspace.ts`. (29 Dec)
 - The demo opens on a full workspace, not an empty one. (29 Dec, Posts)
 
 ## Look
@@ -18,7 +19,11 @@ Decisions by the user that apply across sections. Newest at the bottom of each l
 ## Sign in
 
 - One step at a time: email first, then password. (28 Dec)
-- The right-hand panel (dot field, one bright card, dimmed cards either side) is locked. (28 Dec)
+- Sign-in screens and emails keep Profound's logo and name for now, instead of Aneka. (29 Dec)
+- Sign-in follows Profound's live site: email with the button beside it, then a second screen with the greyed email, the password and a full-width button. This replaces Stack. (29 Dec)
+- The panel is one post, start to finish: written, given a picture, then folded into the posts list. Signing in opens the card out into the app. It replaces the three cards. (29 Dec)
+- The workspace menu, with Log out, and the session ended dialog are on every page. Add `?session=ended` to any address to show the dialog. (30 Dec)
+- The panel's story carries into the app: the post it publishes is the first one in the list. (30 Dec)
 
 ## Posts
 
@@ -53,3 +58,4 @@ Decisions by the user that apply across sections. Newest at the bottom of each l
 - This is a frontend prototype. Focus on how it works and feels in the browser, fake the rest, and ignore backend specs. (29 Dec)
 - The Paper screens are a first pass by an agent. Each section gets proper research, ideas and iterations with the user. (29 Dec)
 - Code and Paper together, back and forth, with one session per section. (29 Dec)
+- Keep the index page light: the current pick and main starting points show, other screens and iterations are folded away. (29 Dec)

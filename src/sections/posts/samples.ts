@@ -12,7 +12,8 @@ const [Company, Customers, Guides, Product] = categories;
 type Row = [string, string, number, string?, number?, string?];
 
 const rows: Row[] = [
-  ["How we price for teams", You, 2, Product, 20, "DS"],
+  // The post the sign-in panel publishes, so signing in opens onto it.
+  ["How we price for teams", You, 0, Product, 637, "S"],
   ["What changed in December", Priya, hour, Product, 403],
   ["A guide to onboarding your first ten writers", Jonas, 3 * hour, Guides, 534, "D"],
   ["Five questions to ask before your next content review, and what to do with the answers when nobody in the room agrees with each other", Priya, 5 * hour, Guides, undefined, "D"],

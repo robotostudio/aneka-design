@@ -100,8 +100,8 @@ let aside: Post[] | undefined;
 
 function commit(posts: Post[]) {
   set({ posts });
-  if (aside) return keep(localStorage, postsKey, [...posts, ...aside]);
-  if (posts.length < 500) keep(localStorage, postsKey, posts);
+  const all = aside ? [...posts, ...aside] : posts;
+  if (all.length < 500) keep(localStorage, postsKey, all);
 }
 
 export function show(patch: Partial<View>) {
@@ -180,7 +180,8 @@ export function pretendEmpty() {
   return () => {
     const posts = [...(state.posts ?? []), ...(aside ?? [])];
     aside = undefined;
-    set({ posts });
+    // The filters come back too, as they would after a reload.
+    set({ posts, view: { ...everything, ...read<View>(sessionStorage, viewKey) } });
   };
 }
 

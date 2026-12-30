@@ -157,6 +157,8 @@ export function PostsScreen({
   const [selected, setSelected] = useState<string[]>([]);
   const [anchor, setAnchor] = useState<string>();
   const [hovered, setHovered] = useState<string>();
+  /** Under the pointer. It only becomes state with Shift held, so moving over the list doesn't redraw it. */
+  const under = useRef<string>(undefined);
   const [shift, setShift] = useState(false);
   const [focused, setFocused] = useState<string>();
   const [renaming, setRenaming] = useState<string>();
@@ -206,7 +208,10 @@ export function PostsScreen({
   const preview = shift && chosen.length ? between(anchor, hovered) : [];
 
   useEffect(() => {
-    const onKey = (event: globalThis.KeyboardEvent) => setShift(event.shiftKey);
+    const onKey = (event: globalThis.KeyboardEvent) => {
+      setShift(event.shiftKey);
+      if (event.shiftKey) setHovered(under.current);
+    };
     const off = () => setShift(false);
     window.addEventListener("keydown", onKey);
     window.addEventListener("keyup", onKey);
@@ -371,11 +376,14 @@ export function PostsScreen({
       </Empty>
     );
   else {
-    const reason = describe(posts, view);
+    const reason = waiting || shown.length ? undefined : describe(posts, view);
     const rowsOrReason = waiting ? (
       <Skeleton look={grid ? "card" : rows} />
     ) : shown.length ? (
-      <ul ref={list} aria-label="Posts" onKeyDown={onListKey} onPointerLeave={() => setHovered(undefined)} className={`relative ${grid ? cards : ""} ${shift && chosen.length ? "select-none" : ""}`}>
+      <ul ref={list} aria-label="Posts" onKeyDown={onListKey} onPointerLeave={() => {
+          under.current = undefined;
+          setHovered(undefined);
+        }} className={`relative ${grid ? cards : ""} ${shift && chosen.length ? "select-none" : ""}`}>
         {visible.map((post, index) => (
           <Row
             key={post.id}
@@ -392,14 +400,17 @@ export function PostsScreen({
             renaming={renaming === post.id}
             menu={menuFor(post)}
             onFocus={() => setFocused(post.id)}
-            onHover={() => setHovered(post.id)}
+            onHover={() => {
+              under.current = post.id;
+              if (shift) setHovered(post.id);
+            }}
             onSelect={(event: MouseEvent) => toggle(post.id, event.shiftKey)}
             onStar={() => update([post.id], { starred: !post.starred })}
             onRename={(title) => rename(post, title)}
           />
         ))}
       </ul>
-    ) : (
+    ) : reason && (
       // Profound's empty list, measured from Projects.
       <div className="flex flex-col items-center px-6 pt-32 pb-24 text-center">
         <Icon name={reason.icon} size={24} className="text-[#75736f]" />

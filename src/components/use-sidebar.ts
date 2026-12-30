@@ -1,7 +1,6 @@
 import { useEffect, useSyncExternalStore } from "react";
+import { sidebarKey as key } from "./sidebar-before-paint";
 
-/** Remembered in this browser, so every page opens with the sidebar as you left it. */
-const key = "aneka-sidebar";
 let state = { collapsed: false, moving: false };
 const initial = state;
 let started = false;
@@ -23,6 +22,7 @@ function subscribe(listener: () => void) {
     } catch {
       // Opens expanded.
     }
+    delete document.documentElement.dataset.sidebar;
   }
   return () => {
     listeners.delete(listener);
