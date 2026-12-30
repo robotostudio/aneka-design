@@ -74,6 +74,8 @@ export const whenLeaving = (tell?: (last: State) => void) => {
 };
 
 export const getState = () => state;
+/** False once another post has taken its place, which happens before the last one has finished closing. */
+export const isOpen = (draft: string) => key === draft;
 export const useWrite = () => useSyncExternalStore(subscribe, getState, getState);
 
 export function isBlank({ title, body }: Post) {

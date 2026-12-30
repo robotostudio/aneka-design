@@ -31,6 +31,7 @@ Newest first.
 
 ## UI bugs
 
+- **30 Dec, Write. Leaving a post too quickly blanked its row in the list.** Opening another post swaps the shared state before the old post has finished closing, so its last save wrote the new post's title into the old row. The selection menu also stayed hidden after asking the AI bar and clicking back into the text. A review bot found both. → When one store serves whichever post is open, check it's still yours before writing. Test leaving halfway: while saving, offline, and with Back. For anything a click turns on, click away and try again.
 - **29 Dec, Write. Fast typing after Enter landed in the wrong field.** The editor's focus command waits a frame. → When a key moves the cursor, focus straight away, and test by typing without a pause.
 - **29 Dec, Posts. Filtering to a short list made the header jump.** I'd only tried a filter that left a long list, then said the filters stay put. Scroll anchoring and the shorter page both moved the scroll, which read as scrolling up. → Test anything tied to scrolling with one result and with none, and turn off `overflow-anchor` where a list changes under a sticky bar.
 - **28 Dec, menus. Divider touched the highlighted row.** The same bug was in three menus. → Give dividers equal space above and below, and when you fix a bug, look for it everywhere else.

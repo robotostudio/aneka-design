@@ -32,7 +32,7 @@ import { PublishButton } from "./publish-button";
 import { Notices, SaveStatus, type Notice } from "./save-status";
 import { openRecord } from "./samples";
 import { SlashMenu } from "./slash-menu";
-import { edit, getState, hasUnpublishedChanges, isBlank, saveNow, start, useWrite, whenLeaving, type Post as PostContent, type Published, type State as WriteState } from "./store";
+import { edit, getState, hasUnpublishedChanges, isBlank, isOpen, saveNow, start, useWrite, whenLeaving, type Post as PostContent, type Published, type State as WriteState } from "./store";
 import { Tooltips } from "./tooltips";
 import { setOthers } from "./url";
 import { UrlField } from "./url-field";
@@ -157,14 +157,14 @@ function KeepRow({ id, fresh }: { id: string; fresh?: boolean }) {
   useEffect(() => {
     if (savedAt === opened.current.savedAt && published === opened.current.published) return;
     opened.current = { savedAt, published };
-    writeRow(id, getState());
+    if (isOpen(draftFor(id))) writeRow(id, getState());
   }, [id, savedAt, published]);
 
   // Leaving before a save lands shouldn't leave the row behind.
   useEffect(() => {
     whenLeaving((last) => last.dirty && writeRow(id, last));
     return () => {
-      if (getState().dirty) writeRow(id, getState());
+      if (getState().dirty && isOpen(draftFor(id))) writeRow(id, getState());
     };
   }, [id]);
   return null;
@@ -256,6 +256,8 @@ function Post({ insight, ask, lab }: Pick<Props, "insight" | "ask" | "lab">) {
     immediatelyRender: true,
     extensions,
     content: { ...post.body, attrs: { title: post.title, slug: post.slug, slugTouched: post.slugTouched } },
+    // Back to writing, so the next selection gets its menu again.
+    onFocus: () => setAsking(false),
     onUpdate: ({ editor }) => {
       const { type, content } = editor.getJSON();
       const { title, slug, slugTouched } = detailsOf(editor);

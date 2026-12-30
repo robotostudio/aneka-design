@@ -49,69 +49,69 @@ export function Notices({
 
   const pill = `pointer-events-auto flex min-h-12 items-center gap-3 rounded-16 bg-bg-secondary py-2.5 pr-2.5 pl-4 shadow-menu ${s.notice}`;
   return (
-    <div
-      aria-live="polite"
-      className="pointer-events-none absolute inset-x-0 bottom-5 z-20 flex flex-col items-center gap-2 px-6"
-    >
-      {notice && (
-        <div key={notice.id} className={pill}>
-          <p>
-            <span className="font-medium">{notice.title}</span>
-            {notice.detail && <span className="text-text-secondary"> {notice.detail}</span>}
-          </p>
-          <div className="flex gap-1">
-            {notice.undo && (
+    <div className="pointer-events-none absolute inset-x-0 bottom-5 z-20 flex flex-col items-center gap-2 px-6">
+      {/* Only what's said here is read out. The AI bar announces its own. */}
+      <div aria-live="polite" className="flex flex-col items-center gap-2">
+        {notice && (
+          <div key={notice.id} className={pill}>
+            <p>
+              <span className="font-medium">{notice.title}</span>
+              {notice.detail && <span className="text-text-secondary"> {notice.detail}</span>}
+            </p>
+            <div className="flex gap-1">
+              {notice.undo && (
+                <Button
+                  mode="tertiary"
+                  onClick={() => {
+                    notice.undo?.();
+                    onClose();
+                  }}
+                >
+                  Undo
+                </Button>
+              )}
+              <Button mode="ghost" aria-label="Dismiss" start={<Icon name="close" />} onClick={onClose} />
+            </div>
+          </div>
+        )}
+        {status === "failed" && (
+          <div className={pill}>
+            <Icon name="warning" className="text-red-base" />
+            <p>
+              <span className="font-medium">Your latest words aren&apos;t saved.</span>{" "}
+              <span className="text-text-secondary">They&apos;re kept in this browser, and we&apos;ll keep trying.</span>
+            </p>
+            <div className="flex gap-1">
               <Button
-                mode="tertiary"
+                mode="ghost"
                 onClick={() => {
-                  notice.undo?.();
-                  onClose();
+                  copyText();
+                  setCopied(true);
+                  setTimeout(() => setCopied(false), 1600);
                 }}
               >
-                Undo
+                {copied ? "Copied" : "Copy text"}
               </Button>
-            )}
-            <Button mode="ghost" aria-label="Dismiss" start={<Icon name="close" />} onClick={onClose} />
+              <Button mode="tertiary" onClick={saveNow}>
+                Try now
+              </Button>
+            </div>
           </div>
-        </div>
-      )}
-      {status === "failed" && (
-        <div className={pill}>
-          <Icon name="warning" className="text-red-base" />
-          <p>
-            <span className="font-medium">Your latest words aren&apos;t saved.</span>{" "}
-            <span className="text-text-secondary">They&apos;re kept in this browser, and we&apos;ll keep trying.</span>
-          </p>
-          <div className="flex gap-1">
-            <Button
-              mode="ghost"
-              onClick={() => {
-                copyText();
-                setCopied(true);
-                setTimeout(() => setCopied(false), 1600);
-              }}
-            >
-              {copied ? "Copied" : "Copy text"}
-            </Button>
-            <Button mode="tertiary" onClick={saveNow}>
-              Try now
-            </Button>
+        )}
+        {status === "offline" && (
+          <div className={`${pill} pr-4!`}>
+            <Icon name="warning" className="text-amber-base" />
+            <p>
+              <span className="font-medium">You&apos;re offline.</span>{" "}
+              <span className="text-text-secondary">
+                {dirty
+                  ? "Keep writing. Your words are in this browser and will save when you're back."
+                  : "Keep writing. It'll save when you're back."}
+              </span>
+            </p>
           </div>
-        </div>
-      )}
-      {status === "offline" && (
-        <div className={`${pill} pr-4!`}>
-          <Icon name="warning" className="text-amber-base" />
-          <p>
-            <span className="font-medium">You&apos;re offline.</span>{" "}
-            <span className="text-text-secondary">
-              {dirty
-                ? "Keep writing. Your words are in this browser and will save when you're back."
-                : "Keep writing. It'll save when you're back."}
-            </span>
-          </p>
-        </div>
-      )}
+        )}
+      </div>
       {children}
     </div>
   );
