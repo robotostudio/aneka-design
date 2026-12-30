@@ -45,6 +45,7 @@ Decisions by the user that apply across sections. Newest at the bottom of each l
 - The demo shows one Profound insight inside a post, once the basics feel good. (29 Dec)
 - The post's URL should be visible and hard to get wrong, without solving problems nobody has. (30 Dec)
 - The AI Marketer bar is live at `/write`, and takes you through its changes one at a time. Nothing changes until you keep it. (30 Dec)
+- After publishing, the first click outside the "This post is live" panel goes through, so leaving takes one click. Every other pop-up in Write only closes. (30 Dec)
 - That insight is a "Content gap" chip beside the section, with the explanation in a pop-up. It animates once, when it comes into view. (30 Dec)
 - Look at Write again when `docs/research/profound-taste.md` is in. (29 Dec)
 

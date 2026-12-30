@@ -1,7 +1,7 @@
 "use client";
 
 import { mergeAttributes, Node, NodeViewWrapper, ReactNodeViewRenderer, type NodeViewProps } from "@tiptap/react";
-import { useId, useRef, useState, type PointerEvent } from "react";
+import { useEffect, useId, useRef, useState, type PointerEvent } from "react";
 import { Button } from "@/components/button";
 import { Icon } from "@/components/icon";
 import { retry, useMedia } from "@/sections/media/store";
@@ -46,6 +46,15 @@ function ImageBlock({ node, selected, updateAttributes, deleteNode }: NodeViewPr
   const arrival = dropped ? "[clip-path:inset(0_round_6px)] transition-[filter,opacity] duration-200 ease-out motion-reduce:transition-none" : s.develop;
   const video = kind === "video";
   const described = decorative || alt.trim();
+
+  // Said once, because the percentage changes too often to read out. It comes a moment after the block does:
+  // screen readers only hear words that arrive in a status that was already there.
+  const saying = !upload ? "" : "reason" in upload ? upload.reason : "Uploading";
+  const [said, setSaid] = useState("");
+  useEffect(() => {
+    const timer = setTimeout(() => setSaid(saying), 150);
+    return () => clearTimeout(timer);
+  }, [saying]);
 
   // Files kept in the browser take a moment to read. Hold their space meanwhile.
   const reading = !!mediaId && (!library || !!media);
@@ -92,6 +101,9 @@ function ImageBlock({ node, selected, updateAttributes, deleteNode }: NodeViewPr
         ) : (
           <div style={{ aspectRatio: look.aspectRatio ?? "16 / 9" }} className="rounded-6 bg-bg-secondary" />
         )}
+        <span role="status" className="sr-only">
+          {said}
+        </span>
         {selected && <div className="pointer-events-none absolute inset-0 rounded-6 bg-blue-base/8" />}
         {image && (
           <>
@@ -110,10 +122,6 @@ function ImageBlock({ node, selected, updateAttributes, deleteNode }: NodeViewPr
             ))}
             {upload && upload.status !== "refused" && (
               <div className="absolute bottom-2 left-2 flex h-7 items-center gap-2 rounded-8 bg-bg-primary px-2 font-medium tabular-nums shadow-menu">
-                {/* Said once. The percentage changes too often to read out. */}
-                <span role="status" className="sr-only">
-                  {upload.status === "failed" ? upload.reason : "Uploading"}
-                </span>
                 {upload.status === "failed" ? (
                   <>
                     <Icon name="warning" className="text-red-base" />
