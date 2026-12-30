@@ -20,6 +20,7 @@ Newest first.
 
 ## Design
 
+- **30 Dec, Media. Put "Move to Trash" where a dialog's main button goes.** It was quiet and grey, but at the bottom right it still read as the thing to do. → Position says more than colour. Keep the bottom right for the main action, or leave it out, and make a destructive action a small icon away from it. Then I hid it behind a "…" menu with nothing else in it, and the user wanted it visible. → One action doesn't need a menu.
 - **30 Dec, Media. Removed a row by squeezing its controls into another.** The filters moved up beside the tabs, right under Search and Upload, and the user found the corner cramped and busy. → Saving a row isn't simplifying. Count the controls that show at rest, and put the ones used now and then behind one button.
 - **29 Dec, Media. Said a design followed the taste research after reading only parts of it.** The full read found a failed upload that lost its picture, two "All" buttons selected at once and square checkboxes. → Read the principles and "What they avoid" in full before building, and go through them again on the running page.
 - **30 Dec, Write. Marked AI changes word by word, and the second request found nothing.** Changes were chopped into fragments around "you" and "for the", and asking for "shorter" after keeping "clearer" was a dead end. I'd only looked at the simplest edit, once. → Judge a diff on a heavy rewrite, and try two requests in a row before calling a scripted flow done.
