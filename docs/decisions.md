@@ -48,6 +48,10 @@ Decisions by the user that apply across sections. Newest at the bottom of each l
 - That insight is a "Content gap" chip beside the section, with the explanation in a pop-up. It animates once, when it comes into view. (30 Dec)
 - Look at Write again when `docs/research/profound-taste.md` is in. (29 Dec)
 
+## Media
+
+- Files dropped straight into a post also join the library. (30 Dec)
+
 ## Sidebar
 
 - Posts comes first, above Pages. (28 Dec)

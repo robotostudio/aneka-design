@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent } from "react";
 import { Icon } from "@/components/icon";
+import { onPressAway } from "@/lib/press-away";
 
 /** The languages on Profound's own page. */
 const languages = [
@@ -51,11 +52,10 @@ export function LanguageMenu() {
   useEffect(() => {
     if (!open) return;
     list.current?.focus({ preventScroll: true });
-    const closeOutside = (event: PointerEvent) => {
-      if (!root.current?.contains(event.target as Node)) setOpen(false);
-    };
-    document.addEventListener("pointerdown", closeOutside);
-    return () => document.removeEventListener("pointerdown", closeOutside);
+    return onPressAway([root.current], () => {
+      setOpen(false);
+      button.current?.focus({ preventScroll: true });
+    });
   }, [open]);
 
   // Only on opening. Any later and it would undo the person's own scrolling.

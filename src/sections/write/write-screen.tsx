@@ -2,8 +2,9 @@
 
 import { TableKit } from "@tiptap/extension-table";
 import { Placeholder, Selection as KeepSelection } from "@tiptap/extensions";
-import { Slice } from "@tiptap/pm/model";
+import { Fragment as Nodes, Slice } from "@tiptap/pm/model";
 import { NodeSelection, Selection } from "@tiptap/pm/state";
+import { dropPoint } from "@tiptap/pm/transform";
 import { EditorContent, useEditor, type Editor, type JSONContent } from "@tiptap/react";
 import { StarterKit } from "@tiptap/starter-kit";
 import Link from "next/link";
@@ -17,11 +18,11 @@ import { AppShell } from "@/components/app-shell";
 import { Icon } from "@/components/icon";
 import { setSession } from "@/sections/sign-in/session";
 import { MediaPicker } from "@/sections/media/media-picker";
+import { addDropped } from "@/sections/media/store";
 import { add as addRow, update as updateRow, usePosts } from "@/sections/posts/store";
 import { detailsOf, PostDocument, setTitle, step, undoKey } from "./details";
 import { SelectionMenu, TableMenu, Toolbar } from "./formatting";
 import { Image } from "./image-block";
-import { problemWith, upload } from "./images";
 import { InsightNote } from "./insight-note";
 import { LabControls } from "./lab-controls";
 import { LinkPopover, startLink, type Linking } from "./link-popover";
@@ -235,17 +236,14 @@ function Post({ insight, ask, lab }: Pick<Props, "insight" | "ask" | "lab">) {
       view.dispatch(state.tr.setSelection(Selection.near(state.doc.resolve(state.selection.to))).scrollIntoView());
   }, []);
 
-  /** Files dropped or pasted into the text skip the library, so writing isn't interrupted. */
+  /** Files dropped or pasted into the text go straight in, so writing isn't interrupted. They join the library too. */
   const addImages = useCallback(
     (list: Iterable<File>, at?: number) => {
-      const nodes = [...list].flatMap((file) => {
-        const problem = problemWith(file);
-        if (problem) {
-          say({ title: problem });
-          return [];
-        }
-        return [{ type: "image", attrs: { imageId: upload(file, (title) => say({ title })) } }];
-      });
+      const results = addDropped([...list]);
+      const problems = results.flatMap((result) => ("problem" in result ? result.problem : []));
+      if (problems.length)
+        say(problems.length === 1 ? { title: problems[0] } : { title: `${problems.length} files weren’t added.`, detail: problems[0] });
+      const nodes = results.flatMap((result) => ("id" in result ? { type: "image", attrs: { mediaId: result.id, kind: result.kind } } : []));
       insert(nodes, at);
     },
     [say, insert],
@@ -288,7 +286,10 @@ function Post({ insight, ask, lab }: Pick<Props, "insight" | "ask" | "lab">) {
       handleDrop(view, event, _, moved) {
         if (moved || !event.dataTransfer?.files.length) return false;
         event.preventDefault();
-        addImages(event.dataTransfer.files, view.posAtCoords({ left: event.clientX, top: event.clientY })?.pos);
+        const under = view.posAtCoords({ left: event.clientX, top: event.clientY })?.pos;
+        // Above or below the paragraph under the pointer, so it never splits a word.
+        const block = new Slice(Nodes.from(view.state.schema.nodes.image.create()), 0, 0);
+        addImages(event.dataTransfer.files, under === undefined ? undefined : (dropPoint(view.state.doc, under, block) ?? under));
         return true;
       },
       handleKeyDown(view, event) {
