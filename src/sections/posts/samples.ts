@@ -71,6 +71,7 @@ const make = ([title, by, ago, category, photo, flags = ""]: Row, index: number)
   category,
   by,
   at: Date.now() - ago * 60_000,
+  age: ago,
   cover: photo === undefined ? undefined : `https://picsum.photos/id/${photo}/132/132`,
 });
 

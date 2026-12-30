@@ -13,6 +13,8 @@ export type Post = {
   category?: string;
   by: string;
   at: number;
+  /** Samples only: how many minutes old it should always look. Editing it makes `at` real. */
+  age?: number;
   cover?: string;
   starred?: boolean;
   trashed?: boolean;
@@ -71,12 +73,23 @@ function keep(storage: Storage, key: string, value: unknown) {
   }
 }
 
+/**
+ * Samples keep their age, so a demo never opens on a week-old list. What you've really edited in the last hour stays
+ * above them, or a sample that's always "just now" would jump over it on every reload.
+ */
+function fresh(posts: Post[]) {
+  const now = Date.now();
+  const recent = posts.filter((post) => post.age === undefined && now - post.at < 60 * 60_000).map((post) => post.at);
+  const under = Math.min(now, ...recent.map((at) => at - 1000));
+  return posts.map((post) => (post.age === undefined ? post : { ...post, at: Math.min(now - post.age * 60_000, under) }));
+}
+
 function subscribe(listener: () => void) {
   listeners.add(listener);
   if (!started) {
     started = true;
     set({
-      posts: read<Post[]>(localStorage, postsKey) ?? samplePosts(),
+      posts: fresh(read<Post[]>(localStorage, postsKey) ?? samplePosts()),
       view: { ...everything, ...read<View>(sessionStorage, viewKey) },
       layout: read<Layout>(localStorage, layoutKey) ?? "list",
     });
@@ -116,8 +129,33 @@ export function setLayout(layout: Layout) {
 }
 
 export function update(ids: string[], change: Partial<Post>) {
-  commit((state.posts ?? []).map((post) => (ids.includes(post.id) ? { ...post, ...change } : post)));
+  // Once it has really been edited, its age is real too.
+  const real = change.at === undefined ? change : { ...change, age: undefined };
+  commit((state.posts ?? []).map((post) => (ids.includes(post.id) ? { ...post, ...real } : post)));
 }
+
+/** What went to Trash, latest last, so ⌘Z can step back through it. */
+let gone: string[][] = [];
+
+export function moveToTrash(ids: string[]) {
+  gone.push(ids);
+  update(ids, { trashed: true });
+}
+
+/** Brings back these posts, or the last ones that went. */
+export function bringBack(ids = gone.at(-1)) {
+  if (!ids) return;
+  gone = gone.filter((each) => each !== ids);
+  update(ids, { trashed: false });
+  return ids;
+}
+
+/** Where you were in the list when you opened a post, so coming back finds it again. Used once. */
+let place: { id: string; top: number; count: number } | undefined;
+export const leaveAt = (next: typeof place) => {
+  place = next;
+};
+export const cameFrom = () => place;
 
 /** For a post that starts in Write. Adding the same id again changes nothing. */
 export function add(post: Pick<Post, "id" | "title" | "slug"> & Partial<Post>) {
@@ -140,6 +178,7 @@ export function duplicate(id: string) {
     starred: false,
     by: "You",
     at: Date.now(),
+    age: undefined,
   };
   commit([copy, ...posts]);
   return copy.id;
@@ -187,6 +226,7 @@ export function pretendEmpty() {
 
 export function reset(size: "sample" | "empty" | "many") {
   show(everything);
+  gone = [];
   set({ mode: "ready" });
   commit(size === "empty" ? [] : size === "many" ? manyPosts() : samplePosts());
 }

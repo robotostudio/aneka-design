@@ -8,11 +8,11 @@ import { Button } from "@/components/button";
 import { Icon, type IconName } from "@/components/icon";
 import { useFlip } from "@/sections/media/use-flip";
 import { AskBar } from "./ask/ask-bar";
-import { linkTo, nameOf, select, writeHref } from "./format";
+import { linkTo, named, select, writeHref } from "./format";
 import { LabControls } from "./lab-controls";
 import { Checkbox, type MenuItem } from "./menu";
 import { Card, columns, CompactRow, LibraryRow } from "./row";
-import { duplicate, everything, setMaking, setMode, show, update, useLayout, useMaking, useMode, usePosts, useView, type Post, type View } from "./store";
+import { bringBack, cameFrom, duplicate, everything, leaveAt, moveToTrash, setMaking, setMode, show, update, useLayout, useMaking, useMode, usePosts, useView, type Post, type View } from "./store";
 import { Filters, OneRow, Search, StatusTabs } from "./toolbar";
 import { Typewriter } from "./typewriter";
 import { useRetract } from "./use-retract";
@@ -150,7 +150,7 @@ export function PostsScreen({
   const more = useRef<HTMLDivElement>(null);
   const header = useRef<HTMLElement>(null);
   const shape = JSON.stringify(view);
-  const [length, setLength] = useState({ shape, count: page });
+  const [length, setLength] = useState(() => ({ shape, count: cameFrom()?.count ?? page }));
   const count = length.shape === shape ? length.count : page;
   const visible = shown.slice(0, count);
 
@@ -253,29 +253,83 @@ export function PostsScreen({
     setAnchor(id);
   }
 
-  function trash(ids: string[]) {
-    if (leaving.length) return;
+  /** What to call these posts in a message. */
+  const called = (ids: string[]) => (ids.length > 1 ? `${ids.length} posts` : named((all ?? none).find((post) => post.id === ids[0]) ?? { title: "" }));
+
+  /** Rows can leave together, so pressing Delete three times takes three posts. */
+  const going = useRef(new Set<string>());
+  /** Still fading, latest last, so ⌘Z can catch them before they reach Trash. */
+  const fading = useRef<{ ids: string[]; timer: ReturnType<typeof setTimeout> }[]>([]);
+  function trash(asked: string[]) {
+    const ids = asked.filter((id) => !going.current.has(id));
+    if (!ids.length) return;
     const from = shown.findIndex((post) => post.id === ids[0]);
-    const next = shown.slice(from).find((post) => !ids.includes(post.id)) ?? shown.findLast((post) => !ids.includes(post.id));
-    const hadFocus = list.current?.contains(document.activeElement) || document.activeElement === document.body;
-    setLeaving(ids);
-    setTimeout(
+    ids.forEach((id) => going.current.add(id));
+    const stays = (post: Post) => !going.current.has(post.id);
+    const next = shown.slice(from).find(stays) ?? shown.slice(0, from).findLast(stays);
+    // Straight away, so the next press lands on the next row.
+    if (list.current?.contains(document.activeElement) || document.activeElement === document.body) focusRow(next?.id);
+    setLeaving((now) => [...now, ...ids]);
+    const text = `Moved ${called(ids)} to Trash`;
+    const timer = setTimeout(
       () => {
-        update(ids, { trashed: true });
-        setLeaving([]);
-        setSelected([]);
+        fading.current = fading.current.filter((each) => each.ids !== ids);
+        moveToTrash(ids);
+        ids.forEach((id) => going.current.delete(id));
+        setLeaving((now) => now.filter((id) => !ids.includes(id)));
+        setSelected((now) => now.filter((id) => !ids.includes(id)));
         setToast({
-          text: ids.length > 1 ? `${ids.length} posts moved to Trash` : "Moved to Trash",
+          text,
           undo: () => {
-            update(ids, { trashed: false });
+            bringBack(ids);
             setToast(undefined);
           },
         });
-        if (hadFocus) requestAnimationFrame(() => focusRow(next?.id));
       },
       matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 220,
     );
+    fading.current.push({ ids, timer });
   }
+
+  /** The latest to go, even if it's still on its way. */
+  function takeBackLast() {
+    const last = fading.current.pop();
+    if (!last) return bringBack();
+    clearTimeout(last.timer);
+    last.ids.forEach((id) => going.current.delete(id));
+    setLeaving((now) => now.filter((id) => !last.ids.includes(id)));
+    return last.ids;
+  }
+
+  // ⌘Z steps back through what went to Trash, long after the message has gone.
+  useEffect(() => {
+    const onKey = (event: globalThis.KeyboardEvent) => {
+      const typing = event.target instanceof HTMLElement && event.target.closest("input, textarea, dialog, [contenteditable]");
+      if (event.key.toLowerCase() !== "z" || !(event.metaKey || event.ctrlKey) || event.shiftKey || event.altKey || typing) return;
+      const ids = takeBackLast();
+      if (!ids) return;
+      event.preventDefault();
+      setToast({ text: `Brought back ${called(ids)}` });
+      requestAnimationFrame(() => focusRow(ids[0]));
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  });
+
+  const opening = (id: string) => leaveAt({ id, top: header.current?.closest("main")?.scrollTop ?? 0, count });
+  // Back from a post: the same rows, at the same height, on the one you opened.
+  const ready = all !== undefined && mode === "ready";
+  useLayoutEffect(() => {
+    const from = cameFrom();
+    const main = header.current?.closest("main");
+    if (!ready || !from || !main) return;
+    leaveAt(undefined);
+    main.scrollTop = from.top;
+    const link = list.current?.querySelector<HTMLElement>(`[data-post="${from.id}"]`);
+    const row = link?.getBoundingClientRect();
+    // Editing moves a post to the top. Then your place matters more than the row.
+    if (row && row.top > 0 && row.bottom < innerHeight) link!.focus({ preventScroll: true });
+  }, [ready]);
 
   function rename(post: Post, title?: string) {
     if (renaming !== post.id) return;
@@ -288,7 +342,10 @@ export function PostsScreen({
 
   const menuFor = (post: Post): MenuItem[][] => [
     [
-      { label: "Open", icon: "document", run: () => router.push(linkTo(post)) },
+      { label: "Open", icon: "document", run: () => {
+          opening(post.id);
+          router.push(linkTo(post));
+        } },
       { label: "Rename", icon: "pencil", run: () => setRenaming(post.id) },
       {
         label: "Duplicate",
@@ -296,7 +353,7 @@ export function PostsScreen({
         run: () => {
           const id = duplicate(post.id);
           const hidden = view.tab === "published" || view.pill === "starred";
-          setToast({ text: hidden ? "Duplicated. The copy is in Drafts" : "Duplicated as a draft" });
+          setToast({ text: hidden ? `Duplicated ${named(post)}. The copy is in Drafts` : `Duplicated ${named(post)} as a draft` });
           requestAnimationFrame(() => focusRow(id));
         },
       },
@@ -334,7 +391,8 @@ export function PostsScreen({
       toggle(id, false);
     } else if (event.key === "Delete" || event.key === "Backspace") {
       event.preventDefault();
-      trash(chosen.includes(id) ? chosen : [id]);
+      // Each press counts, but holding it down doesn't clear the list.
+      if (!event.repeat) trash(chosen.includes(id) ? chosen : [id]);
     }
   }
 
@@ -400,6 +458,7 @@ export function PostsScreen({
             renaming={renaming === post.id}
             menu={menuFor(post)}
             onFocus={() => setFocused(post.id)}
+            onOpen={() => opening(post.id)}
             onHover={() => {
               under.current = post.id;
               if (shift) setHovered(post.id);
@@ -500,7 +559,7 @@ export function PostsScreen({
             <Button mode="ghost" start={<Icon name="trash" />} onClick={() => trash(chosen)}>
               Move to Trash
             </Button>
-            <Button mode="ghost" aria-label="Clear selection" title="Clear selection  Esc" onClick={() => setSelected([])} start={<Icon name="close" />} />
+            <Button mode="ghost" aria-label="Clear selection" data-tip="Clear selection" data-keys="Esc" onClick={() => setSelected([])} start={<Icon name="close" />} />
           </div>
         )}
         <AskBar suggest={ask === "suggest"} onReveal={reveal} />

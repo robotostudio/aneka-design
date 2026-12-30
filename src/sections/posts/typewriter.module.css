@@ -52,6 +52,10 @@
   vector-effect: non-scaling-stroke;
   transition: fill 120ms ease-out;
 }
+/* Only when you get here with Tab, so there's something to show it's selected. */
+.sheet[data-tabbed] {
+  stroke: color-mix(in oklab, var(--color-text-link) 40%, white);
+}
 .paper:hover .sheet,
 .paper[data-held] .sheet {
   fill: var(--color-bg-secondary);

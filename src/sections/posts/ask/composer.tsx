@@ -388,14 +388,15 @@ export function Composer({
         </div>
         <div className={`col-start-3 flex gap-1 ${wrapped ? "row-start-2" : "row-start-1"}`}>
           {hears && (
-            <button type="button" aria-label="Dictate" title="Dictate" aria-pressed={listening} onClick={() => dictate(hears)} className={`${round} ${listening ? s.listening : ""}`}>
+            <button type="button" aria-label="Dictate" data-tip="Dictate" aria-pressed={listening} onClick={() => dictate(hears)} className={`${round} ${listening ? s.listening : ""}`}>
               <Icon name="microphone" />
             </button>
           )}
           <button
             type="button"
             aria-label={working ? "Stop" : "Send"}
-            title={working ? "Stop" : "Send  ↵"}
+            data-tip={working ? "Stop" : "Send"}
+            data-keys={working ? undefined : "↵"}
             aria-disabled={!working && !text.trim()}
             onClick={() => (working ? onStop?.() : text.trim() ? send() : field.current?.focus())}
             className={`flex size-7 items-center justify-center rounded-full hover:opacity-90 ${quiet && !text ? "bg-bg-quaternary text-text-secondary" : "bg-control-primary text-text-inverse"}`}

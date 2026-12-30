@@ -1,8 +1,9 @@
 "use client";
 
-import { Fragment, useId, useRef, useState, type KeyboardEvent } from "react";
+import { Fragment, useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
 import { flushSync } from "react-dom";
 import { Icon } from "@/components/icon";
+import { onPressAway } from "@/lib/press-away";
 import { fold } from "./format";
 import { Checkbox } from "./menu";
 
@@ -61,6 +62,15 @@ export function Filter({
   const [query, setQuery] = useState("");
   const [pinned, setPinned] = useState<string[]>([]);
   const [active, setActive] = useState(0);
+  const root = useRef<HTMLDivElement>(null);
+  // A click outside only closes it, and the keyboard goes back to the button.
+  useEffect(() => {
+    if (!open) return;
+    return onPressAway([root.current], () => {
+      menu.current?.hidePopover();
+      (valueButton.current ?? nameButton.current)?.focus({ preventScroll: true });
+    });
+  }, [open]);
 
   const on = chosen.length > 0;
   const find = fold(query.trim());
@@ -113,7 +123,7 @@ export function Filter({
   const current = rows[active] ? `${id}-${active}` : undefined;
 
   return (
-    <div className={`group/filter relative flex items-center ${on ? "rounded-8 shadow-ring" : ""}`}>
+    <div ref={root} className={`group/filter relative flex items-center ${on ? "rounded-8 shadow-ring" : ""}`}>
       <button
         ref={nameButton}
         type="button"
