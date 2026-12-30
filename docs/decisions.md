@@ -37,6 +37,7 @@ Decisions by the user that apply across sections. Newest at the bottom of each l
 - Publishing is in the demo, as a light version: publish, live, and publish changes. Scheduling, review, history and preview stay out. (29 Dec)
 - The demo shows one Profound insight inside a post, once the basics feel good. (29 Dec)
 - The post's URL should be visible and hard to get wrong, without solving problems nobody has. (30 Dec)
+- The AI Marketer bar is live at `/write`, and takes you through its changes one at a time. Nothing changes until you keep it. (30 Dec)
 - That insight is a "Content gap" chip beside the section, with the explanation in a pop-up. It animates once, when it comes into view. (30 Dec)
 - Look at Write again when `docs/research/profound-taste.md` is in. (29 Dec)
 

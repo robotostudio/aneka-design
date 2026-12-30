@@ -7,6 +7,7 @@ import { Icon } from "@/components/icon";
 import { findInsight } from "./insight";
 import { usePopover } from "./menu";
 import type { Notice } from "./save-status";
+import { topWithin } from "./place";
 import { StatusGlyph } from "./status-glyph";
 import s from "./write.module.css";
 
@@ -19,7 +20,16 @@ const noteRoom = 264;
  * A question people ask AI that this post doesn't answer. It starts as a small labelled chip beside
  * the section it belongs to. Clicking it explains why it matters. It leaves once the post answers it.
  */
-export function InsightNote({ editor, say }: { editor: Editor; say: (notice: Omit<Notice, "id">) => void }) {
+export function InsightNote({
+  editor,
+  say,
+  onDraft,
+}: {
+  editor: Editor;
+  say: (notice: Omit<Notice, "id">) => void;
+  /** Hands it to the AI bar, where there is one. */
+  onDraft?: () => void;
+}) {
   const insight = useEditorState({ editor, selector: ({ editor }) => findInsight(editor.state.doc) });
   const frame = useRef<HTMLDivElement>(null);
   const { open, setOpen, root } = usePopover();
@@ -50,7 +60,7 @@ export function InsightNote({ editor, say }: { editor: Editor; say: (notice: Omi
       const heading = editor.view.nodeDOM(beside);
       if (!column || !panel || !(heading instanceof HTMLElement)) return;
       setPlace({
-        top: heading.getBoundingClientRect().top + heading.offsetHeight / 2 - column.top,
+        top: topWithin(heading, frame.current) + heading.offsetHeight / 2,
         room: panel.right - column.right - 24,
       });
     };
@@ -93,6 +103,7 @@ export function InsightNote({ editor, say }: { editor: Editor; say: (notice: Omi
     <div ref={frame} className="pointer-events-none absolute inset-0">
       <div
         ref={root}
+        data-float
         style={{ top: place.top }}
         className={`pointer-events-auto absolute w-max -translate-y-1/2 ${place.room >= chipRoom ? "left-full ml-3" : "right-0"}`}
       >
@@ -131,9 +142,20 @@ export function InsightNote({ editor, say }: { editor: Editor; say: (notice: Omi
               <Button mode="ghost" onClick={dismiss}>
                 Not relevant
               </Button>
-              <Button mode="primary" onClick={add}>
-                Answer it here
+              <Button mode={onDraft ? "secondary" : "primary"} onClick={add}>
+                {onDraft ? "Write it" : "Answer it here"}
               </Button>
+              {onDraft && (
+                <Button
+                  mode="primary"
+                  onClick={() => {
+                    setOpen(false);
+                    onDraft();
+                  }}
+                >
+                  Draft it
+                </Button>
+              )}
             </div>
           </div>
         )}

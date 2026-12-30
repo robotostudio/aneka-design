@@ -43,6 +43,21 @@
   - Changing a live URL keeps the old one working, with nothing to tick. `published.from` holds the older ones. Always publish through `publishedAs` in `store.ts`, or they're lost.
   - Cleaning: a pasted link keeps its last part, every script is kept, ß and ø become letters, & becomes "and", and long ones end on a whole word.
   - Left out on purpose: SEO scores, removing small words, a redirect manager, URL history, and turning Japanese or Arabic into Latin letters.
+- **AI Marketer bar** (30 Dec). Picked: one at a time, live at `/write`. The user asked for a floating AI bar in the editor, then to explore what more it can do and refine how changes are shown, kept and discarded, before it goes on `/write`.
+  - It's the bar from Posts, `Composer` in `posts/ask/composer.tsx`. The user wants that one on every page (30 Dec). `ai-bar.tsx` only adds what a post needs: ideas that suit the open post, selected words as a chip, and the review. Changes to the bar itself go through the Posts session.
+  - Also from Profound's Documents: AI Marketer at the end of the selection menu.
+  - Their docs say AI edits are suggestions an editor approves or rejects. They don't show them, and we haven't seen them, so everything about the marks and the review is ours.
+  - Three ways to review, same bar (`view` in `ai-bar.tsx`):
+    - `/lab/write/ask-step`: one at a time. The bar says "1 of 3", the rest of the post dims, ↑↓ move, ↵ keeps, ⌫ discards. The pick.
+    - `/lab/write/ask-clean`: reads as if it's done, with Before and After. Kept or discarded as a whole.
+    - `/lab/write/ask`: everything marked up, with a tick and cross beside each.
+  - In all three: a light passes over each paragraph as it's read, old words are crossed out by a line that draws itself, new ones follow, and kept words fade from green while the text below glides closed. The keys work when nothing is typed.
+  - Changes a word or two apart are marked as one phrase (`joined` in `edits.ts`).
+  - Undo brings back the suggestion too, from the bar or with ⌘Z. Asking for the same thing again gives another version where one is written.
+  - Content gap has "Draft it". What only the writer knows is left as a [blank], selected and ready to type over. The chip says "Answered" once it's filled in.
+  - Nothing in the post changes until it's kept. Suggestions are drawn over the text (`ai/suggestions.ts`), so they're never saved or published by accident.
+  - It knows seven things, written by hand in `ai/phrases.ts` and `insight.ts`, and only offers the ones that work on the open post. Quotes, headings, tables and code are left alone.
+  - Left out: "@" for brand kits. Ideas not built: a check before publishing, a list turned into a table, alt text for every image.
 - **With a Profound insight** (`/lab/write/insight`, 29 Dec). The same editor with one addition. Picked, and part of `/write` since 30 Dec. The lab page starts on the pricing post and keeps its own draft.
   - Reworked on 30 Dec. The user said the first version, a grey dashed ring, didn't catch attention or say what it was for.
   - The idea, in Profound's terms: people ask AI questions, and answers cite the posts that cover them. The note shows a real question, how many of 20 answers cover it, and that none cite you.

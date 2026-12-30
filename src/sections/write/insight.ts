@@ -18,6 +18,8 @@ type Topic = {
   /** How many of the 20 answers we looked at cover it. */
   answers: number;
   prompt: string;
+  /** What AI drafts. A [blank] is a fact only the writer has. */
+  answer: string;
 };
 
 const topics: Topic[] = [
@@ -30,6 +32,7 @@ const topics: Topic[] = [
     subject: "team pricing",
     answers: 14,
     prompt: "Say what changes if a team pays yearly",
+    answer: "Yes. Paying yearly saves you [how much] on every plan. You can still move up at any time, and we’ll only charge the difference.",
   },
   {
     id: "redirects",
@@ -40,10 +43,11 @@ const topics: Topic[] = [
     subject: "moving a site",
     answers: 17,
     prompt: "Say how old URLs get to the new ones",
+    answer: "They keep working. Each old URL gets a redirect to its new page, so links people have saved or shared still open.",
   },
 ];
 
-export type Insight = Pick<Topic, "id" | "question" | "subject" | "answers" | "prompt"> & {
+export type Insight = Pick<Topic, "id" | "question" | "subject" | "answers" | "prompt" | "answer"> & {
   state: "gap" | "started" | "covered";
   /** The heading the note sits beside. */
   beside: number;
@@ -60,11 +64,11 @@ export function findInsight(doc: Node): Insight | null {
 
   for (const { about, near, covers, ...topic } of topics) {
     if (!about.test(`${title} ${headings.map(({ node }) => node.textContent).join(" ")}`)) continue;
-    // A heading alone doesn't answer anything, so only sentences count.
+    // A heading alone doesn't answer anything, and neither does a [blank], so only finished sentences count.
     let covered = false;
     doc.descendants((node, _, parent) => {
       if (node.isTextblock && node.type.name !== "heading" && parent?.type.name !== "tableHeader")
-        covered ||= covers.test(node.textContent) && node.textContent.trim().split(/\s+/).length > 5;
+        covered ||= covers.test(node.textContent) && !/\[[^\]]+\]/.test(node.textContent) && node.textContent.trim().split(/\s+/).length > 5;
     });
     const added = headings.find(({ node }) => node.textContent === topic.question);
     const anchor =

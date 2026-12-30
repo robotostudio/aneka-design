@@ -9,6 +9,10 @@ import { StarterKit } from "@tiptap/starter-kit";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Fragment, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type RefObject } from "react";
+import a from "./ai/ai.module.css";
+import { AiBar, type AskView, type BarHandle } from "./ai/ai-bar";
+import { Review } from "./ai/review";
+import { Suggestions } from "./ai/suggestions";
 import { AppShell } from "@/components/app-shell";
 import { Icon } from "@/components/icon";
 import { MediaPicker } from "@/sections/media/media-picker";
@@ -52,6 +56,7 @@ const extensions = [
   }),
   KeepSelection.configure({ className: "selection" }),
   Prompts,
+  Suggestions,
   Image,
   SlashMenu,
 ];
@@ -80,6 +85,8 @@ type Props = {
   published?: Published;
   /** Shows what Profound knows is missing. */
   insight?: boolean;
+  /** The AI Marketer bar at the bottom. */
+  ask?: AskView;
   /** Its own row in the list, so it isn't told its URL is taken by itself. */
   self?: string;
   /** Adds the button for reaching awkward states. It isn't part of the design. */
@@ -174,7 +181,7 @@ function writeRow(id: string, state: WriteState) {
   });
 }
 
-function Loaded({ draft, first, published, insight, self, lab }: Props & { draft: string }) {
+function Loaded({ draft, first, published, insight, ask, self, lab }: Props & { draft: string }) {
   useState(() => start(draft, first, published));
   const { loaded } = useWrite();
   const posts = usePosts();
@@ -184,10 +191,10 @@ function Loaded({ draft, first, published, insight, self, lab }: Props & { draft
     // Another post's URL changing can free this one up, or get in its way.
     setKnown(posts);
   }, [posts, self]);
-  return <Post key={loaded} insight={insight} lab={lab} />;
+  return <Post key={loaded} insight={insight} ask={ask} lab={lab} />;
 }
 
-function Post({ insight, lab }: Pick<Props, "insight" | "lab">) {
+function Post({ insight, ask, lab }: Pick<Props, "insight" | "ask" | "lab">) {
   const state = useWrite();
   const { post, published, status, dirty } = state;
   // The button says Published, so the badge only comes back once there are changes.
@@ -195,6 +202,9 @@ function Post({ insight, lab }: Pick<Props, "insight" | "lab">) {
   const badge = published ? (hasUnpublishedChanges(state) ? "published" : undefined) : status === "new" ? undefined : "draft";
   const title = useRef<HTMLTextAreaElement>(null);
   const [picking, setPicking] = useState<"all" | "image" | "video">();
+  /** The AI bar is about the selected words. */
+  const [asking, setAsking] = useState(false);
+  const bar = useRef<BarHandle>(null);
   const [urlOpen, setUrlOpen] = useState(false);
   const [linking, setLinking] = useState<Linking>();
   const [notice, setNotice] = useState<Notice>();
@@ -252,6 +262,8 @@ function Post({ insight, lab }: Pick<Props, "insight" | "lab">) {
       edit({ title, slug, slugTouched, body: { type, content } });
     },
     editorProps: {
+      // Keeps the line you're writing above the bar.
+      ...(ask && { scrollThreshold: { top: 0, right: 0, bottom: 112, left: 0 }, scrollMargin: { top: 5, right: 5, bottom: 128, left: 5 } }),
       attributes: { "aria-label": "Post", role: "textbox", "aria-multiline": "true" },
       transformPastedHTML(html) {
         const { html: clean, report } = cleanPaste(html);
@@ -397,9 +409,10 @@ function Post({ insight, lab }: Pick<Props, "insight" | "lab">) {
                 editor.commands.focus("end");
               }}
             >
-              <div className="relative">
-                <EditorContent editor={editor} className={s.editor} />
-                {insight && <InsightNote editor={editor} say={say} />}
+              <div data-floats data-view={ask} className={`relative ${a.page}`}>
+                <EditorContent editor={editor} className={`${s.editor} ${a.editor}`} />
+                {ask === "marks" && <Review editor={editor} />}
+                {insight && <InsightNote editor={editor} say={say} onDraft={ask && (() => bar.current?.answerGap())} />}
               </div>
             </div>
           </div>
@@ -412,11 +425,13 @@ function Post({ insight, lab }: Pick<Props, "insight" | "lab">) {
             const words = `${post.title}\n\n${editor.getText() ?? ""}`;
             navigator.clipboard.writeText(words).catch(() => {});
           }}
-        />
+        >
+          {ask && <AiBar ref={bar} view={ask} editor={editor} blank={blank} attached={asking} onAttach={setAsking} />}
+        </Notices>
         {lab && <LabControls editor={editor} />}
       </div>
 
-      <SelectionMenu editor={editor} hidden={!!linking} onLink={openLink} />
+      <SelectionMenu editor={editor} hidden={!!linking || asking} onLink={openLink} onAsk={ask ? () => setAsking(true) : undefined} />
       <TableMenu editor={editor} />
       {linking && <LinkPopover editor={editor} linking={linking} onClose={closeLink} />}
       <Tooltips />

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { Button } from "@/components/button";
 import { Icon } from "@/components/icon";
 import { clock, saveNow, useWrite } from "./store";
@@ -30,10 +30,13 @@ export function Notices({
   notice,
   onClose,
   copyText,
+  children,
 }: {
   notice?: Notice;
   onClose: () => void;
   copyText: () => void;
+  /** The AI bar, which stays below whatever is said. */
+  children?: ReactNode;
 }) {
   const { status, dirty } = useWrite();
   const [copied, setCopied] = useState(false);
@@ -109,6 +112,7 @@ export function Notices({
           </p>
         </div>
       )}
+      {children}
     </div>
   );
 }

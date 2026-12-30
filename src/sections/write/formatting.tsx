@@ -115,10 +115,13 @@ export function SelectionMenu({
   editor,
   hidden,
   onLink,
+  onAsk,
 }: {
   editor: Editor;
   hidden: boolean;
   onLink: () => void;
+  /** Left out where there is no AI bar. */
+  onAsk?: () => void;
 }) {
   const on = useFormatting(editor);
   return (
@@ -130,6 +133,8 @@ export function SelectionMenu({
       shouldShow={({ editor, state }) =>
         !state.selection.empty &&
         editor.isEditable &&
+        // A [blank] the AI left is there to be typed over.
+        !/^\[[^\]]+\]$/.test(state.doc.textBetween(state.selection.from, state.selection.to)) &&
         !editor.isActive("codeBlock") &&
         !editor.isActive("image") &&
         !("$anchorCell" in state.selection)
@@ -144,6 +149,14 @@ export function SelectionMenu({
           <Tool label="Code" keys="⌘E" icon="code-block" active={on.code} onClick={() => editor.chain().focus().toggleCode().run()} />
           <Divider />
           <Lists editor={editor} on={on} />
+          {onAsk && (
+            <>
+              <Divider />
+              <Tool label="Ask AI Marketer about this" icon="assistant" onClick={onAsk}>
+                AI Marketer
+              </Tool>
+            </>
+          )}
         </div>
       )}
     </BubbleMenu>

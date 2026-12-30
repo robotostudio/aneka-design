@@ -72,6 +72,21 @@ export const sections: Section[] = [
     scope: "New post, editor, saving, URL",
     iterations: [
       {
+        name: "AI Marketer, one at a time",
+        href: "/lab/write/ask-step",
+        note: "The pick, now on Write. The bar takes you through each change",
+      },
+      {
+        name: "AI Marketer, clean read",
+        href: "/lab/write/ask-clean",
+        note: "The post reads as if it's done, with Before and After to compare",
+      },
+      {
+        name: "AI Marketer, marked up",
+        href: "/lab/write/ask",
+        note: "Every change shown in the text, with keep and discard beside it",
+      },
+      {
         name: "The pricing post, with states to try",
         href: "/lab/write/insight",
         note: "The pick, plus offline, failed saves and a messy paste. Starts with a content gap",
