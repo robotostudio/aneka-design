@@ -1,8 +1,9 @@
 "use client";
 
-import { useId, useRef, type KeyboardEvent, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { Button } from "@/components/button";
 import { Icon } from "@/components/icon";
+import { onPressAway } from "@/lib/press-away";
 import { Checkbox } from "@/sections/posts/menu";
 
 const sorts = { newest: "Newest", oldest: "Oldest", title: "Title" };
@@ -29,6 +30,15 @@ export function ViewMenu({ view, people, onChange }: { view: View; people: strin
   const id = useId();
   const button = useRef<HTMLButtonElement>(null);
   const menu = useRef<HTMLDivElement>(null);
+  const [open, setOpen] = useState(false);
+  // A click outside only closes it. It doesn't also open the picture underneath.
+  useEffect(() => {
+    if (!open) return;
+    return onPressAway([menu.current, button.current], () => {
+      menu.current?.hidePopover();
+      button.current?.focus({ preventScroll: true });
+    });
+  }, [open]);
 
   function onKeyDown(event: KeyboardEvent) {
     // The grid behind listens for the same keys.
@@ -58,7 +68,10 @@ export function ViewMenu({ view, people, onChange }: { view: View; people: strin
           menu.current!.style.top = `${at.bottom + 10}px`;
           menu.current!.style.left = `${Math.max(8, at.right - width)}px`;
         }}
-        onToggle={(event) => event.newState === "open" && menu.current?.querySelector<HTMLElement>("[aria-checked=true]")?.focus()}
+        onToggle={(event) => {
+          setOpen(event.newState === "open");
+          if (event.newState === "open") menu.current?.querySelector<HTMLElement>("[aria-checked=true]")?.focus();
+        }}
         onKeyDown={onKeyDown}
         className="fixed inset-auto m-0 rounded-12 bg-bg-primary p-0 text-text-primary shadow-menu"
       >
