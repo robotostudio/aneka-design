@@ -135,6 +135,7 @@ export function StoryPanel({ quiet }: { quiet: boolean }) {
           <div className={s.picture} data-state={upload === undefined ? "none" : listed ? "thumb" : "slot"}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
+              loading="lazy"
               src={cover}
               alt=""
               draggable={false}
@@ -169,7 +170,7 @@ export function StoryPanel({ quiet }: { quiet: boolean }) {
               style={{ opacity: [0.6, 0.4, 0.23, 0.1][i] }}
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={post.image} alt="" className="size-11 shrink-0 rounded-[10px] object-cover shadow-ring" />
+              <img loading="lazy" src={post.image} alt="" className="size-11 shrink-0 rounded-[10px] object-cover shadow-ring" />
               <div className="flex min-w-0 grow flex-col gap-1">
                 <p className="truncate font-medium">{post.title}</p>
                 <p className="text-text-secondary">

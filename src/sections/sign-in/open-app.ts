@@ -5,7 +5,8 @@ const OPEN_MS = 450;
 /** Load the app while the password is being typed, so it's ready to open. */
 export function warm(router: Router, href: string) {
   router.prefetch(href);
-  fetch(href).catch(() => {});
+  // Prefetching does nothing in development, so this gets the page built in time.
+  if (process.env.NODE_ENV === "development") fetch(href).catch(() => {});
 }
 
 function arrived(href: string) {

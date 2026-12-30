@@ -25,4 +25,5 @@ Newest first.
 
 ## UI bugs
 
+- **30 Dec, Sign in. The language menu couldn't scroll.** It scrolled back to the picked language on every render, and my test only asked whether an option existed, not whether it was in view. → Don't scroll or focus from an inline ref, which runs on every render. Test scrolling by comparing positions.
 - **28 Dec, menus. Divider touched the highlighted row.** The same bug was in three menus. → Give dividers equal space above and below, and when you fix a bug, look for it everywhere else.

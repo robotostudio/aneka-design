@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent } from "react";
 import { Icon } from "@/components/icon";
 
 /** The languages on Profound's own page. */
@@ -57,6 +57,11 @@ export function LanguageMenu() {
     document.addEventListener("pointerdown", closeOutside);
     return () => document.removeEventListener("pointerdown", closeOutside);
   }, [open]);
+
+  // Only on opening. Any later and it would undo the person's own scrolling.
+  useLayoutEffect(() => {
+    if (open) list.current?.children[picked]?.scrollIntoView({ block: "nearest" });
+  }, [open, picked]);
 
   function show() {
     setActive(picked);
@@ -137,10 +142,7 @@ export function LanguageMenu() {
       </button>
       {open && (
         <ul
-          ref={(node) => {
-            list.current = node;
-            node?.children[picked]?.scrollIntoView({ block: "nearest" });
-          }}
+          ref={list}
           id={id}
           role="listbox"
           tabIndex={-1}
