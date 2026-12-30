@@ -257,7 +257,7 @@ export function LibraryScreen({ ask = false, lab = false }: { ask?: boolean; lab
   }
 
   const uploadButton = (
-    <Button mode="primary" start={<Icon name="upload" />} title={limits} onClick={() => picker.current?.click()}>
+    <Button mode="primary" start={<Icon name="upload" />} onClick={() => picker.current?.click()}>
       Upload files
     </Button>
   );
