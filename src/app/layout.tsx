@@ -4,7 +4,8 @@ import { FeedbackToolbar } from "@/components/feedback-toolbar";
 import { beforePaint } from "@/components/sidebar-before-paint";
 import "./globals.css";
 
-const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
+// opsz gives large text Inter's tighter display shapes, as on Profound.
+const inter = Inter({ subsets: ["latin"], axes: ["opsz"], variable: "--font-inter" });
 
 export const metadata: Metadata = { title: "Aneka" };
 
