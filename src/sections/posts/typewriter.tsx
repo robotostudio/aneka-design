@@ -178,6 +178,9 @@ export function Typewriter({ minimal = false }: { minimal?: boolean }) {
   /** Coming out by itself, after Enter or the button. */
   const [pulled, setPulled] = useState(false);
   const [focused, setFocused] = useState(false);
+  /** Reached with Tab. `:focus-visible` can't tell, because browsers count a clicked text field too. */
+  const [tabbed, setTabbed] = useState(false);
+  const tabbing = useRef(false);
   /** What it's typing by itself. It's never part of your title. */
   const [ghost, setGhost] = useState(still);
   const played = useRef(0);
@@ -217,6 +220,22 @@ export function Typewriter({ minimal = false }: { minimal?: boolean }) {
   const [stretch, skew] = [run + (1 - run) * turn, fall * (1 - turn)];
   const [left, top] = flat([shift, slot.y, slot.z]);
   const page = `matrix(${stretch}, ${skew}, 0, 1, ${left + (drag?.x ?? 0) - ((stretch - run) * paper) / 2}, ${top + (pulled && !drag ? -96 : (drag?.y ?? 0)) + ((fall - skew) * paper) / 2 - feed * line})`;
+
+  useEffect(() => {
+    const onKey = (event: globalThis.KeyboardEvent) => {
+      tabbing.current = event.key === "Tab" && !event.metaKey && !event.ctrlKey && !event.altKey;
+    };
+    const onPointer = () => {
+      tabbing.current = false;
+      setTabbed(false);
+    };
+    document.addEventListener("keydown", onKey, true);
+    document.addEventListener("pointerdown", onPointer, true);
+    return () => {
+      document.removeEventListener("keydown", onKey, true);
+      document.removeEventListener("pointerdown", onPointer, true);
+    };
+  }, []);
 
   // Typing anywhere on the page types here.
   useEffect(() => {
@@ -445,7 +464,7 @@ export function Typewriter({ minimal = false }: { minimal?: boolean }) {
               className={s.paper}
               style={{ transform: page, visibility: gone ? "hidden" : undefined }}
             >
-              <rect ref={sheet} width={paper} y={-tall} height={tall + feed * line} className={s.sheet} />
+              <rect ref={sheet} width={paper} y={-tall} height={tall + feed * line} data-tabbed={tabbed || undefined} className={s.sheet} />
               {ghost.leaving && (
                 <g key={ghost.turn} className={s.rolling}>
                   {rolled.map((words, index) => (
@@ -476,8 +495,14 @@ export function Typewriter({ minimal = false }: { minimal?: boolean }) {
             if (fits(next) || next.length < title.length) setTitle(next);
           }}
           onKeyDown={onKeyDown}
-          onFocus={() => setFocused(true)}
-          onBlur={() => setFocused(false)}
+          onFocus={() => {
+            setFocused(true);
+            setTabbed(tabbing.current);
+          }}
+          onBlur={() => {
+            setFocused(false);
+            setTabbed(false);
+          }}
           className="pointer-events-none absolute inset-0 resize-none opacity-0"
         />
       </div>

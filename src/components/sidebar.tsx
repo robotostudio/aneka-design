@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState, type ReactNode } from "react";
 import { workspace as workspaceInfo } from "@/lib/workspace";
+import { useMedia } from "@/sections/media/store";
 import { usePosts } from "@/sections/posts/store";
 import { Icon, type IconName } from "./icon";
 import { toggleSidebar, useSidebar } from "./use-sidebar";
@@ -16,7 +17,6 @@ type NavEntry = { label: string; icon: IconName; count?: number; href?: string; 
 const writeHref = "/write";
 
 const project: NavEntry[] = [
-  { label: "Media", icon: "image", count: 22, href: "/media" },
   { label: "Categories", icon: "layout-grid" },
   { label: "Review", icon: "checklist" },
   { label: "Schema", icon: "braces" },
@@ -46,12 +46,18 @@ function NavItem({ label, icon, count, href, add }: NavEntry) {
     </>
   );
   const color = selected ? "bg-control-selected text-text-primary" : "text-text-secondary";
-  if (!href) return <div className={`${row} ${color}`}>{inner}</div>;
+  if (!href)
+    return (
+      <div data-tip={collapsed ? label : undefined} data-side="right" className={`${row} ${color}`}>
+        {inner}
+      </div>
+    );
   return (
     <div className="group relative">
       <Link
         href={href}
-        title={collapsed ? label : undefined}
+        data-tip={collapsed ? label : undefined}
+        data-side="right"
         aria-label={collapsed ? label : undefined}
         aria-current={selected ? "page" : undefined}
         className={`${row} ${color} ${selected ? "" : "hover:bg-bg-tertiary hover:text-text-primary group-hover:bg-bg-tertiary"}`}
@@ -62,7 +68,7 @@ function NavItem({ label, icon, count, href, add }: NavEntry) {
         <Link
           href={add.href}
           aria-label={add.label}
-          title={add.label}
+          data-tip={add.label}
           className="absolute top-1 right-1 flex size-6 items-center justify-center rounded-6 text-text-secondary opacity-0 group-hover:opacity-100 hover:text-text-primary focus-visible:opacity-100"
         >
           <Icon name="plus" size={14} />
@@ -131,6 +137,8 @@ function WorkspaceName() {
 export function Sidebar({ workspace }: { workspace?: ReactNode }) {
   const { collapsed, moving } = useSidebar();
   const posts = usePosts();
+  // The same files the library shows, without any still uploading.
+  const media = useMedia()?.filter((file) => !file.deleted && !file.upload).length;
   const content: NavEntry[] = [
     {
       label: "Posts",
@@ -168,7 +176,8 @@ export function Sidebar({ workspace }: { workspace?: ReactNode }) {
       <Link
         href={writeHref}
         aria-label="New post"
-        title={collapsed ? "New post" : undefined}
+        data-tip={collapsed ? "New post" : undefined}
+        data-side="right"
         className="mt-4 flex h-8 shrink-0 items-center gap-2 overflow-hidden rounded-8 bg-bg-secondary px-2 font-medium whitespace-nowrap shadow-ring hover:bg-bg-tertiary"
       >
         <Icon name="plus" />
@@ -177,14 +186,16 @@ export function Sidebar({ workspace }: { workspace?: ReactNode }) {
       {collapsed ? <Line /> : <div className="h-4 shrink-0" />}
       <Section title="Content" items={content} />
       {collapsed ? <Line /> : <div className="h-4 shrink-0" />}
-      <Section title="Project" items={project} />
+      <Section title="Project" items={[{ label: "Media", icon: "image", count: media, href: "/media" }, ...project]} />
       <div className="min-h-4 grow" />
       <div className="flex h-8 shrink-0 items-center justify-between overflow-hidden">
         <button
           type="button"
           aria-label={toggle}
-          aria-expanded={!collapsed}
-          title={`${toggle}  ⌘B`}
+          // No aria-expanded: the label already says it, and the tooltip hides on anything that's open.
+          data-tip={toggle}
+          data-keys="⌘B"
+          data-side={collapsed ? "right" : undefined}
           onClick={toggleSidebar}
           className="flex size-8 shrink-0 items-center justify-center rounded-8 text-text-secondary hover:bg-bg-tertiary hover:text-text-primary"
         >

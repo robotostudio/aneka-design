@@ -332,7 +332,7 @@ export function AskBar({ suggest = false, onReveal }: { suggest?: boolean; onRev
     >
           <div className="flex h-10 items-center justify-between pr-2 pl-4 text-text-secondary">
             AI Marketer
-            <button type="button" aria-label="Close conversation" title="Close  Esc" onClick={close} className="flex size-7 items-center justify-center rounded-8 hover:bg-bg-tertiary hover:text-text-primary">
+            <button type="button" aria-label="Close conversation" data-tip="Close" data-keys="Esc" onClick={close} className="flex size-7 items-center justify-center rounded-8 hover:bg-bg-tertiary hover:text-text-primary">
               <Icon name="close" />
             </button>
           </div>

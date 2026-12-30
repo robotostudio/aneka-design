@@ -34,6 +34,8 @@ Decisions by the user that apply across sections. Newest at the bottom of each l
 - The Ask bar can publish a post, and always asks first: "publish @title", then a Publish button. (29 Dec)
 - The AI Marketer bar from Posts is the default on every page that has one, Write included. Use `Composer` in `src/sections/posts/ask/composer.tsx`, and don't rebuild it from Profound's. (30 Dec)
 - "No posts yet" is a typewriter you can use: type a title, pull the page out and it becomes the post. It keeps Profound's 13px heading, and it's live at `/posts`. (30 Dec)
+- The typewriter's page outline gets a little brighter when you reach it with Tab. Mouse users never see it. (30 Dec)
+- Sample posts keep their age on every visit, so a demo never opens on a week-old list. Anything really edited shows its real time. (30 Dec)
 
 ## Write
 
@@ -56,6 +58,7 @@ Decisions by the user that apply across sections. Newest at the bottom of each l
 - Trash is in the sidebar. (28 Dec)
 - The environment switch in the footer is fine for now, to be iterated on later. (28 Dec)
 - The top stays calm: no divider under New post, and room around it. Lines between groups show only when collapsed, as on Profound. (29 Dec)
+- One tooltip everywhere. `AppShell` shows it: add `data-tip`, and `data-keys` for the shortcut, to any control. A dialog needs its own `<Tooltips />`, because it covers the shell's. (30 Dec, Pages)
 
 ## How we work
 

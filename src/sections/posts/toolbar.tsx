@@ -51,7 +51,8 @@ export function Search({ strip = false }: { strip?: boolean }) {
 
   return (
     <label
-      title={wide ? undefined : "Search  /"}
+      data-tip={wide ? undefined : "Search"}
+      data-keys="/"
       data-strip-search={strip || undefined}
       className={`${strip ? "invisible opacity-0 focus-within:visible focus-within:opacity-100 [[data-away]_&]:visible [[data-away]_&]:opacity-100" : ""} flex h-7 cursor-text items-center gap-1.5 overflow-hidden rounded-8 px-1.5 font-medium text-text-secondary transition-[width,background-color,opacity] duration-250 ease-out motion-reduce:transition-none ${wide ? "w-50 bg-control-bg shadow-ring" : `${strip ? "w-7" : "w-20"} hover:bg-bg-tertiary`}`}
     >
@@ -159,7 +160,7 @@ export function Filters({ inset }: { inset: boolean }) {
       <Link
         href={writeHref}
         aria-label="New post"
-        title="New post"
+        data-tip="New post"
         className="invisible flex size-7 items-center justify-center rounded-8 opacity-0 transition-opacity duration-250 ease-out hover:bg-bg-tertiary motion-reduce:transition-none [[data-away]_&]:visible [[data-away]_&]:opacity-100"
       >
         <Icon name="plus" />
@@ -210,7 +211,7 @@ function Controls() {
             key={value}
             type="button"
             aria-label={label}
-            title={label}
+            data-tip={label}
             aria-pressed={layout === value}
             onClick={() => setLayout(value)}
             className="flex size-7 items-center justify-center rounded-full text-text-secondary hover:text-text-primary aria-pressed:bg-bg-tertiary aria-pressed:text-text-primary"

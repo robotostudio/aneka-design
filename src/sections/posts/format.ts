@@ -13,6 +13,11 @@ export function ago(time: number) {
 }
 
 export const nameOf = (post: Post) => post.title || "Untitled post";
+/** A post's name inside a sentence. Long ones lose their middle, so both ends still tell them apart. */
+export function named({ title }: Pick<Post, "title">) {
+  if (!title) return "Untitled post";
+  return `“${title.length > 32 ? `${title.slice(0, 18).trim()}…${title.slice(-11).trim()}` : title}”`;
+}
 export const statusName = { draft: "Draft", published: "Published" };
 
 export const writeHref = "/write";

@@ -1,8 +1,9 @@
 "use client";
 
-import { Fragment, useId, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { Fragment, useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { flushSync } from "react-dom";
 import { Icon, type IconName } from "@/components/icon";
+import { onPressAway } from "@/lib/press-away";
 
 export type MenuItem = {
   label: string;
@@ -51,6 +52,14 @@ export function Menu({
   const button = useRef<HTMLButtonElement>(null);
   const menu = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(false);
+  // A click outside only closes it, and the keyboard goes back to the button.
+  useEffect(() => {
+    if (!open) return;
+    return onPressAway([menu.current, button.current], () => {
+      menu.current?.hidePopover();
+      button.current?.focus({ preventScroll: true });
+    });
+  }, [open]);
 
   function place() {
     const at = button.current!.getBoundingClientRect();
