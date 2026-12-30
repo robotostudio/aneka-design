@@ -3,7 +3,22 @@ import { useSyncExternalStore } from "react";
 
 /** Everything here is faked: saves are timers, and the "server" is this browser. */
 export type Post = { title: string; slug: string; slugTouched: boolean; body: JSONContent };
-export type Published = { title: string; slug: string; body: JSONContent; at: number };
+export type Published = {
+  title: string;
+  slug: string;
+  body: JSONContent;
+  at: number;
+  /** URLs it had before. They send people to this one. */
+  from?: string[];
+};
+
+/** What readers get. A URL that was live keeps working, whoever publishes. */
+export function publishedAs({ title, slug, body }: Pick<Post, "title" | "slug" | "body">, before?: Published): Published {
+  const from = new Set(before?.from);
+  if (before?.slug) from.add(before.slug);
+  from.delete(slug);
+  return { title, slug, body, at: Date.now(), from: [...from] };
+}
 export type SaveStatus = "new" | "saving" | "saved" | "offline" | "failed";
 export type Connection = "online" | "offline" | "failing";
 
@@ -190,8 +205,7 @@ export function publish() {
   setTimeout(() => {
     // Lost the connection, or typed more, while it was going out.
     if (state.connection !== "online") return set({ publishing: false });
-    const { title, slug, body } = state.post;
-    set({ publishing: false, published: { title, slug, body, at: Date.now() } });
+    set({ publishing: false, published: publishedAs(state.post, state.published) });
     keepInBrowser();
   }, 900);
 }

@@ -34,7 +34,7 @@ export type RowProps = {
   onRename: (title?: string) => void;
 };
 
-/** Green is only ever "live". Everything else on a row is grey, so it's the one thing that stands out. */
+/** Green is only ever "live". Everything else on a row is grey, so it's the one thing that stands out. Write's header uses it too. */
 export function StatusMark({ post, making, className = "" }: { post: Post; making?: Making; className?: string }) {
   const live = post.status === "published";
   const arriving = making?.kind === "publish" && making.stage === "landed";

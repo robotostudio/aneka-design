@@ -8,6 +8,7 @@ Newest first.
 
 ## Process
 
+- **30 Dec, Posts. Another section rebuilt our Ask bar from Profound's, without what the user loved in it.** I'd recorded the pick as a Posts decision, never told Write it was the one to use, and left it tied to Posts so it couldn't be reused. → When the user picks something another page could need, make it shareable, say so in `docs/decisions.md`, and message the other sessions then. Before building something another section has, look at theirs first.
 - **29 Dec, Posts. Changed something in Profound's live account.** Clicked by screen position while the window was resizing, hit the star instead of the menu, and favorited a colleague's document. Undone straight away. → In the live product, find the element first and click that, never a position from an older screenshot.
 - **29 Dec, setup. Let backend specs into the design briefs.** The section briefs listed the auth library, file rules and server parts of tickets. → Design what people see and do. Fake the rest.
 - **29 Dec, setup. Treated the Paper screens as the spec.** Planned to rebuild an agent's first pass screen by screen. → Ask whether the user has refined a design before building from it.

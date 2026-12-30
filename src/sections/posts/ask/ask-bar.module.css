@@ -1,4 +1,4 @@
-/* Profound's spring, from the bar on Artifacts. */
+/* Profound's spring, from the bar on Artifacts. Write uses `shimmer` and `arrive` too. */
 .bar {
   --spring: linear(0 0%, 0.013 2%, 0.046 4%, 0.107 6.5%, 0.194 9.5%, 0.303 13%, 0.424 17%, 0.546 21.5%, 0.659 26.5%, 0.756 32%, 0.84 38.5%, 0.903 46%, 0.947 54.5%, 0.974 64%, 0.989 75%, 0.997 87%, 1 100%);
   width: 500px;

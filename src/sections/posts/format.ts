@@ -15,8 +15,7 @@ export function ago(time: number) {
 export const nameOf = (post: Post) => post.title || "Untitled post";
 export const statusName = { draft: "Draft", published: "Published" };
 
-// The lab version, until the user picks one.
-export const writeHref = "/lab/write/documents";
+export const writeHref = "/write";
 export const linkTo = (post: Pick<Post, "id">) => `${writeHref}?post=${post.id}`;
 
 /** A title as the end of a URL. */

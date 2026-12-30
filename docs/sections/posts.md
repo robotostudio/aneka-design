@@ -45,6 +45,8 @@ Both share one screen, `src/sections/posts/posts-screen.tsx`, so search, filters
 - We never sent a message in Profound, so everything after sending is our stand-in: the panel growing upwards, the steps, the answer and Undo.
 - Differs from theirs: "@" finds posts where theirs finds brand kits, the "+" menu has only what works, and dictation always hears the same question.
 
+**The bar is shared** (30 Dec, asked for by the user after Write rebuilt it from Profound's): `ask/composer.tsx` is the bar, with the examples, suggestion panel, menus, dictation and light. A page passes what can be asked and what happens then, and puts its own content above the field. `ask/ask-bar.tsx` is what Posts adds: finding, writing, publishing and the conversation. Test Write too after changing the bar.
+
 **Ask bar with suggestions** (`/lab/posts/ask`): the user loves how Cosmos's search suggests things (https://www.cosmos.so/), so this version works that way. Picked, and live at `/posts`. (29 Dec) The plain bar is kept at `/lab/posts/ask-plain`.
 - Measured from Cosmos: "Try" stays while the example fades out and in (420ms) with a light passing through every 3s. The field and panel widen together (500ms, `cubic-bezier(.22, 1, .36, 1)`, 500 to 600px). The panel arrives in 120ms from 98%. The page dims 40%. Typed letters are bright and the completion is grey.
 - The user loves all three parts and asked to refine them all, and keep them all. (29 Dec) After refining:
