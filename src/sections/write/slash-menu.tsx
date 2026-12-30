@@ -38,7 +38,9 @@ function List({ items, command, ref }: SuggestionProps<Command, Command> & { ref
     setShown(items);
     setAt(0);
   }
-  useEffect(() => row.current?.scrollIntoView({ block: "nearest" }), [at]);
+  useEffect(() => {
+    row.current?.scrollIntoView({ block: "nearest" });
+  }, [at]);
 
   useImperativeHandle(ref, () => ({
     onKeyDown(event) {
