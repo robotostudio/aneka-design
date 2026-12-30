@@ -33,6 +33,7 @@ Your section's brief is `docs/sections/<section>.md`. Keep it current: what was 
 - Each direction gets its own route at `src/app/lab/<section>/<name>/page.tsx`, listed in `src/lib/sections.ts` so it shows on the index page.
 - `src/app/<section>` is the current pick. Change it only when the user picks something.
 - Keep losing directions until the user says to remove them.
+- The user gives feedback with the Agentation toolbar on the local site and pastes its notes here. Each note names the element it's about. Work through all of them, and say which ones you didn't do. The toolbar can be hidden from the index page, so hide it before taking screenshots to judge a design.
 
 ## Staying in sync
 

@@ -1,10 +1,12 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
+import { workspace } from "@/lib/workspace";
 
 /**
  * The faked session, shared by the app. Kept in memory, so a reload starts fresh.
- * `unsaved` is how many changes haven't saved yet. Write can set it.
+ * `unsaved` is above 0 while there are words that can't save. Write sets it. Those
+ * words stay in the browser, so nothing here should say they'll be lost.
  */
 type Session = { ended: boolean; unsaved: number };
 
@@ -30,6 +32,4 @@ export function useSession() {
   );
 }
 
-export const account = { name: "Maya Chen", email: "maya@acme.com", workspace: "Acme Marketing" };
-
-export const changes = (count: number) => (count === 1 ? "1 change" : `${count} changes`);
+export const account = { name: "Maya Chen", email: `maya@${workspace.domain}`, workspace: workspace.name };

@@ -15,7 +15,6 @@
 ## Open
 
 - 1Password's menu can cover part of the Sign in button. Profound's has the same overlap and Enter still works, so it's left as is.
-- Sign out and session ended are in the lab, waiting for the user's pick. The menu goes in AppShell's `workspace` slot, which the lab page already uses.
 - The first pass also had "You don't have access yet", for someone signed in without a role. Not built.
 - Sign-in uses Profound's logo for now. It's one file, `logo.tsx`, so it's easy to swap when Aneka has its own.
 - The wait after too many wrong passwords is a placeholder (20 seconds).
@@ -51,12 +50,12 @@ To demo: any email and any password work. The password `wrong` shows the error, 
 
 **Picked: Invite** (29 Dec), at `/sign-in/invite-email`, `/sign-in/invite` and `/sign-in/invite-expired`. The same two screens as sign-in: name with Continue beside it, then the greyed email, a password and Back. The name needs no checking, so there's no wait. The button ends on "Welcome, Maya", then goes to Posts. An expired invite asks the person who sent it for a new one. The Stack-style version is in the lab at `/lab/sign-in/invite-stack`.
 
-**Sign out and session ended** (29 Dec, in the lab): `/lab/sign-in/session`. The dashed bar there sets up each case.
+**Picked: Log out and session ended** (30 Dec), on every page through `AppShell`. Try the cases at `/lab/sign-in/session`. The dashed bar there sets up each case.
 
 - The menu matches Profound's, from the user's screenshot: the email, the workspace, Settings, Theme and Log out. Left out: My Agency, Integrations, Getting started and the trust center. Settings and Theme have no screens, so they can't be clicked. It says "Log out", as theirs does.
-- Logging out is in the workspace menu. With nothing unsaved it goes straight to `/sign-in`. With unsaved changes it asks first, in Palermo's confirm dialog.
-- Session ended asks for the password over the page. It can't be dismissed, only signed in or out. Signing in saves what was waiting and puts the cursor back where it was.
-- `session.ts` holds the faked state. Write can set `unsaved`.
+- Logging out is in the workspace menu. With nothing unsaved it goes straight to `/sign-in`. If there are words that can't save, it asks first, in Palermo's confirm dialog. Write keeps those words in the browser, so it says that instead of warning they'll be lost.
+- Session ended asks for the password over the page. It can't be dismissed, only signed in or out. Signing in puts the cursor back where it was.
+- `session.ts` holds the faked state. Write sets `unsaved`. Add `?session=ended` to any page to show the dialog.
 - Profound itself sends signed-out visitors to its sign-in page and returns them after.
 
 **Picked: Panel, one post, start to finish** (29 Dec), on every main sign-in screen. Direction 8.3 from the taste research, with the ending of 8.2. The earlier three cards are at `/lab/sign-in/cards`.

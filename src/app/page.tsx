@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { FeedbackToolbarSwitch } from "@/components/feedback-toolbar";
 import { Icon } from "@/components/icon";
 import { sections, type Iteration } from "@/lib/sections";
 
@@ -41,9 +42,12 @@ function Fold({ title, items = [] }: { title: string; items?: Iteration[] }) {
 export default function IndexPage() {
   return (
     <main className="mx-auto max-w-180 px-6 py-20">
-      <h1 className="mb-8 text-[18px] leading-6 font-semibold tracking-[-0.014em]">
-        Aneka, January 6 demo
-      </h1>
+      <div className="mb-8 flex items-baseline justify-between gap-6">
+        <h1 className="text-[18px] leading-6 font-semibold tracking-[-0.014em]">
+          Aneka, January 6 demo
+        </h1>
+        <FeedbackToolbarSwitch />
+      </div>
       {sections.map((section) => (
         <section key={section.id} className="border-t border-border-gray py-5">
           <div className="flex items-baseline justify-between gap-6">

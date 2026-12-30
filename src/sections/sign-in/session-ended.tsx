@@ -6,16 +6,28 @@ import { Button } from "@/components/button";
 import { Icon } from "@/components/icon";
 import { Dialog } from "./dialog";
 import { FieldError, Label, Layers, LockedEmail, PasswordBox, Spinner } from "./parts";
-import { account, changes, resetSession, setSession, useSession } from "./session";
+import { account, resetSession, setSession, useSession } from "./session";
 import s from "./sign-in.module.css";
 
 const CHECK_MS = 700;
 const TOAST_MS = 3500;
 
-/** Asks for the password over whatever page you're on, so the page stays put. */
+/**
+ * Asks for the password over whatever page you're on, so the page stays put.
+ * To show it in a demo, add ?session=ended to any page's address.
+ */
 export function SessionEnded() {
   const { ended, unsaved } = useSession();
   const [toast, setToast] = useState<string>();
+
+  useEffect(() => {
+    const url = new URL(location.href);
+    if (url.searchParams.get("session") !== "ended") return;
+    // Taken out of the address, so a reload or a shared link doesn't end it again.
+    url.searchParams.delete("session");
+    history.replaceState(history.state, "", url);
+    setSession({ ended: true });
+  }, []);
 
   useEffect(() => {
     if (!toast) return;
@@ -29,8 +41,8 @@ export function SessionEnded() {
         <SignInAgain
           unsaved={unsaved}
           onBack={() => {
-            setToast(unsaved ? `You're back. ${changes(unsaved)} saved.` : "You're back.");
-            setSession({ ended: false, unsaved: 0 });
+            setToast("You're back.");
+            setSession({ ended: false });
           }}
         />
       )}
@@ -81,7 +93,7 @@ function SignInAgain({ unsaved, onBack }: { unsaved: number; onBack: () => void 
       initialFocus={field}
       description={
         unsaved
-          ? `Your session ended, but this page is still here. ${changes(unsaved)} will save once you're back.`
+          ? "Your session ended, but this page is still here. Your latest words will save once you're back."
           : "Your session ended, but this page is still here."
       }
       footer={
@@ -92,7 +104,7 @@ function SignInAgain({ unsaved, onBack }: { unsaved: number; onBack: () => void 
               router.push("/sign-in");
             }}
           >
-            {unsaved ? "Log out and lose changes" : "Log out"}
+            Log out
           </Button>
           <Button mode="primary" type="submit" form="sign-in-again" aria-disabled={checking}>
             <Layers active={checking ? 1 : 0}>

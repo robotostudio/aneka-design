@@ -3,7 +3,9 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { workspace as workspaceInfo } from "@/lib/workspace";
 import { Icon, type IconName } from "./icon";
+import { WorkspaceMark } from "./workspace-mark";
 
 const content: NavEntry[] = [
   { label: "Posts", icon: "content", count: 61, href: "/posts" },
@@ -60,10 +62,8 @@ function Heading({ children }: { children: string }) {
 function WorkspaceName() {
   return (
     <div className="flex grow items-center gap-2 pl-2.5 font-medium">
-      <span className="flex size-4 items-center justify-center rounded-4 bg-control-primary text-[10px] font-bold text-text-inverse">
-        A
-      </span>
-      Acme Marketing
+      <WorkspaceMark />
+      {workspaceInfo.name}
       <Icon name="chevron-up-down" size={14} className="text-text-secondary" />
     </div>
   );

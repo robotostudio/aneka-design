@@ -4,19 +4,9 @@ import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { Button } from "@/components/button";
 import { Icon } from "@/components/icon";
+import { WorkspaceMark } from "@/components/workspace-mark";
 import { Dialog } from "./dialog";
-import { account, changes, resetSession, useSession } from "./session";
-
-function Mark({ round = false }: { round?: boolean }) {
-  return (
-    <span
-      aria-hidden
-      className={`flex size-4 shrink-0 items-center justify-center bg-control-primary text-[10px] font-bold text-text-inverse ${round ? "rounded-full" : "rounded-4"}`}
-    >
-      A
-    </span>
-  );
-}
+import { account, resetSession, useSession } from "./session";
 
 /** Palermo's appearance icon. It's part filled, which the shared Icon can't draw. */
 function ThemeIcon() {
@@ -126,7 +116,7 @@ export function WorkspaceMenu() {
         }}
         className="flex h-8 min-w-0 grow items-center gap-2 rounded-8 pr-0.5 pl-2 text-left font-medium transition-colors duration-150 hover:bg-bg-tertiary aria-expanded:bg-bg-tertiary"
       >
-        <Mark />
+        <WorkspaceMark />
         <span className="truncate">{account.workspace}</span>
         <Icon name="chevron-up-down" size={14} className="-ml-1 text-text-secondary" />
       </button>
@@ -157,7 +147,7 @@ export function WorkspaceMenu() {
           <span className="truncate">{account.email}</span>
         </p>
         <Item
-          icon={<Mark round />}
+          icon={<WorkspaceMark round />}
           onClick={() => {
             setOpen(false);
             button.current?.focus();
@@ -185,16 +175,16 @@ export function WorkspaceMenu() {
 
       {confirming && (
         <Dialog
-          title="Log out without saving?"
+          title="Log out before it saves?"
           initialFocus={stay}
-          description={`${changes(unsaved)} ${unsaved === 1 ? "hasn't" : "haven't"} saved yet. If you log out now, you'll lose ${unsaved === 1 ? "it" : "them"}.`}
+          description="Your latest words haven't saved yet. They're kept in this browser, and will save when you open the post here again."
           onClose={() => setConfirming(false)}
           footer={
             <>
               <Button ref={stay} onClick={() => setConfirming(false)}>
                 Stay logged in
               </Button>
-              <Button mode="destructive" onClick={leave}>
+              <Button mode="primary" onClick={leave}>
                 Log out
               </Button>
             </>
