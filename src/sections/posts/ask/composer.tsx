@@ -183,6 +183,9 @@ export function Composer({
 
   function send(ask = text.trim(), from = field.current?.getBoundingClientRect()) {
     if (!ask || working) return;
+    // Sent before dictation finished, so the rest of its words don't land in the empty field.
+    timers.current.forEach(clearTimeout);
+    setListening(false);
     setMenu(undefined);
     setOffered(-1);
     if (onSend(ask, from) !== false) write("");

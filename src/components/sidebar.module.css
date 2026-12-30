@@ -7,6 +7,15 @@
   padding-right: 17px;
   padding-left: 11px;
 }
+/* Before the page is ready: the right width, with its contents still to come. */
+:global(html[data-sidebar="collapsed"]) .nav:not([data-collapsed]) {
+  width: 60px;
+  padding-right: 17px;
+  padding-left: 11px;
+}
+:global(html[data-sidebar="collapsed"]) .nav:not([data-collapsed]) > * {
+  visibility: hidden;
+}
 .nav[data-moving] {
   transition:
     width 300ms cubic-bezier(0.2, 0, 0, 1),

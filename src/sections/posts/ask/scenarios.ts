@@ -75,7 +75,8 @@ function unpublished(posts: Post[]): Plan {
 }
 
 function followUp(posts: Post[], mentioned?: Post): Plan {
-  if (!posts.some((post) => !post.trashed)) return write(`Hello from ${workspace.name}`, "Company", [`Reading about ${workspace.name}`, "Planning a short hello"]);
+  // The same test as `ideas`, which offers it.
+  if (!mentioned && !posts.some((post) => !post.trashed && post.title)) return write(`Hello from ${workspace.name}`, "Company", [`Reading about ${workspace.name}`, "Planning a short hello"]);
   const about = mentioned?.title ? mentioned : posts.find((post) => !post.trashed && post.title && post.status === "published");
   if (!about) return { steps: [{ doing: "Looking for a post", ms: 900 }], reply: () => ({ text: "There’s no post to follow up yet." }) };
   return write(titles[about.id] ?? `${about.title}, continued`, about.category, [`Reading “${nameOf(about)}”`, "Planning what comes next"]);
