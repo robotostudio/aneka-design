@@ -566,7 +566,7 @@ export function AskBar({ suggest = false, onReveal }: { suggest?: boolean; onRev
           over={open}
           rows={rows}
           none={none}
-          recent={!text && !menu}
+          recent={!text && !menu && posts.some((post) => !post.trashed && post.title)}
           posts={posts}
           active={chosen}
           onActive={setOffered}

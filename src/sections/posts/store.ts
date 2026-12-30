@@ -95,8 +95,12 @@ export const useLayout = () => usePart((now) => now.layout);
 export const useMode = () => usePart((now) => now.mode);
 export const useMaking = () => usePart((now) => now.making);
 
+/** Set aside while a lab page shows what an empty workspace looks like. */
+let aside: Post[] | undefined;
+
 function commit(posts: Post[]) {
   set({ posts });
+  if (aside) return keep(localStorage, postsKey, [...posts, ...aside]);
   if (posts.length < 500) keep(localStorage, postsKey, posts);
 }
 
@@ -168,6 +172,17 @@ export function takeBack(id: string, keep: boolean) {
 }
 
 export const setMode = (mode: Mode) => set({ mode });
+
+/** Shows no posts, without touching the ones you have. Anything started meanwhile joins them after. */
+export function pretendEmpty() {
+  aside = state.posts ?? [];
+  set({ posts: [], view: everything, mode: "ready" });
+  return () => {
+    const posts = [...(state.posts ?? []), ...(aside ?? [])];
+    aside = undefined;
+    set({ posts });
+  };
+}
 
 export function reset(size: "sample" | "empty" | "many") {
   show(everything);

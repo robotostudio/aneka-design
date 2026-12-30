@@ -16,6 +16,7 @@ Newest first.
 
 ## Design
 
+- **30 Dec, Posts. Drew an illustration with rounded corners.** I'd just studied Mariana's cabinet, which is all sharp edges and seen from above, and still drew ours flat and soft. → Before drawing after a reference, write down its corners, angle, line weight and fills, and check the drawing against each one.
 - **29 Dec, Posts. Changed the animation the user had just said they loved.** Asked to refine it, I replaced its slow shimmer with a quicker effect of my own, and it felt too fast. → When someone loves how something moves, keep its speed and shape, and refine what's around it. Then I copied Cosmos's number of seconds but not its rhythm, so sentences changed while the light was halfway through. Watch how the parts line up, not only how long each one takes.
 - **29 Dec, Posts. Made live and draft look the same.** Both were small grey icons, for the sake of quiet, and the user couldn't tell what was live. → Quiet is for what doesn't matter. Give the one thing people look for the contrast, and check it by glancing at the whole list.
 - **29 Dec, Posts. Spacing didn't match Profound's, and the user had to point it out.** I matched the row's height and radius, but guessed how the toolbar lines up with it and the gaps between things. I called it a match without comparing. → Read the position of every part on both pages at the same window width, and compare the numbers before saying it matches.

@@ -17,7 +17,18 @@ export const statusName = { draft: "Draft", published: "Published" };
 
 // The lab version, until the user picks one.
 export const writeHref = "/lab/write/documents";
-export const linkTo = (post: Post) => `${writeHref}?post=${post.id}`;
+export const linkTo = (post: Pick<Post, "id">) => `${writeHref}?post=${post.id}`;
+
+/** A title as the end of a URL. */
+export const slugFor = (title: string) =>
+  title
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[^a-z0-9\s-]/g, "")
+    .trim()
+    .split(/[\s-]+/)
+    .slice(0, 8)
+    .join("-");
 
 /** Ignores case and accents, for searching. */
 export const fold = (text: string) => text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();

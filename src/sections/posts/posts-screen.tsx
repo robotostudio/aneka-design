@@ -14,6 +14,7 @@ import { Checkbox, type MenuItem } from "./menu";
 import { Card, columns, CompactRow, LibraryRow } from "./row";
 import { duplicate, everything, setMaking, setMode, show, update, useLayout, useMaking, useMode, usePosts, useView, type Post, type View } from "./store";
 import { Filters, OneRow, Search, StatusTabs } from "./toolbar";
+import { Typewriter } from "./typewriter";
 import { useRetract } from "./use-retract";
 import s from "./posts.module.css";
 
@@ -89,11 +90,30 @@ function Skeleton({ look }: { look: "card" | "library" | "compact" }) {
   );
 }
 
-function describe(view: View) {
+/** Why nothing is showing, after Kevin Dukkon's rules: say what's missing, name what hides it, and offer one way out. */
+function describe(all: Post[], view: View): { icon: IconName; title: string; body: string; action?: [string, Partial<View>] } {
   const query = view.query.trim();
-  const narrowed = view.tab !== "all" || view.pill !== "all" || view.by.length + view.category.length > 0;
-  if (query) return { body: `Nothing matches “${query}” in titles or URLs.`, clear: narrowed ? "Clear search and filters" : "Clear search" };
-  return { body: "Nothing matches these filters.", clear: "Clear filters" };
+  const reset = { ...everything, sort: view.sort };
+  const hiding = [
+    view.pill === "mine" && "My posts",
+    view.pill === "starred" && "Favorites",
+    view.category.length > 0 && `Category: ${view.category.join(", ")}`,
+    view.by.length > 0 && `Written by: ${view.by.join(", ")}`,
+  ].filter(Boolean);
+  if (query) {
+    const elsewhere = select(all, { ...reset, query }).length;
+    const title = `No results for “${query}”`;
+    if (elsewhere) return { icon: "search", title, body: `${elsewhere} ${elsewhere === 1 ? "post matches" : "posts match"} outside these filters.`, action: ["Search all posts", { ...reset, query }] };
+    return { icon: "search", title, body: "Nothing matches in titles or URLs.", action: ["Clear search", { query: "" }] };
+  }
+  const here = select(all, { ...reset, tab: view.tab }).length;
+  if (!hiding.length || !here)
+    return view.tab === "published"
+      ? { icon: "check-circle", title: "No published posts yet", body: "Posts show up here once they go live." }
+      : { icon: "content", title: "No drafts", body: "New posts stay here until you publish them." };
+  if (hiding.length === 1 && view.pill === "starred" && !select(all, { ...reset, pill: "starred" }).length)
+    return { icon: "star", title: "No favorites yet", body: "Star a post and it shows up here." };
+  return { icon: "search", title: "No posts match", body: `${here} ${here === 1 ? "post is" : "posts are"} hidden by ${hiding.join(" and ")}.`, action: ["Clear filters", { ...reset, tab: view.tab }] };
 }
 
 export function PostsScreen({
@@ -101,6 +121,7 @@ export function PostsScreen({
   oneRow = false,
   lab = false,
   ask = "suggest",
+  empty = "typewriter",
 }: {
   rows: "library" | "compact";
   oneRow?: boolean;
@@ -108,6 +129,8 @@ export function PostsScreen({
   lab?: boolean;
   /** The Ask bar as Profound has it, or with suggestions after Cosmos. */
   ask?: "profound" | "suggest";
+  /** What a workspace with no posts shows. */
+  empty?: "plain" | "typewriter" | "minimal";
 }) {
   const compact = rows === "compact";
   const all = usePosts();
@@ -336,13 +359,19 @@ export function PostsScreen({
       </Empty>
     );
   else if (all && !waiting && !posts.length)
-    body = (
+    body = empty !== "plain" ? (
+      // The filters stay, as on Profound, so nothing jumps when the first post arrives.
+      <>
+        <Filters inset={!compact} />
+        <Typewriter minimal={empty === "minimal"} />
+      </>
+    ) : (
       <Empty icon="content" title="No posts yet" body="Posts you write will show up here, drafts included.">
         <NewPost />
       </Empty>
     );
   else {
-    const reason = describe(view);
+    const reason = describe(posts, view);
     const rowsOrReason = waiting ? (
       <Skeleton look={grid ? "card" : rows} />
     ) : shown.length ? (
@@ -371,9 +400,17 @@ export function PostsScreen({
         ))}
       </ul>
     ) : (
-      <Empty icon="search" title="No posts found" body={reason.body}>
-        <Button onClick={() => show({ ...everything, sort: view.sort })}>{reason.clear}</Button>
-      </Empty>
+      // Profound's empty list, measured from Projects.
+      <div className="flex flex-col items-center px-6 pt-32 pb-24 text-center">
+        <Icon name={reason.icon} size={24} className="text-[#75736f]" />
+        <h2 className="mt-4 max-w-100 truncate font-medium">{reason.title}</h2>
+        <p className="mt-2 max-w-78 text-balance text-text-secondary">{reason.body}</p>
+        {reason.action && (
+          <Button className="mt-4" onClick={() => show(reason.action![1])}>
+            {reason.action[0]}
+          </Button>
+        )}
+      </div>
     );
     body = (
       <>

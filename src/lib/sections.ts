@@ -24,6 +24,21 @@ export const sections: Section[] = [
     scope: "App shell, sidebar, empty workspace, posts list",
     iterations: [
       {
+        name: "No posts yet, minimal",
+        href: "/lab/posts/empty-minimal",
+        note: "The same typewriter with as few lines as it needs",
+      },
+      {
+        name: "No posts yet, a typewriter",
+        href: "/lab/posts/empty",
+        note: "The pick, now on Posts. Type a title and pull the page out to start",
+      },
+      {
+        name: "No posts yet, plain",
+        href: "/lab/posts/empty-plain",
+        note: "An icon, a line and a button, before the typewriter",
+      },
+      {
         name: "Ask bar with suggestions",
         href: "/lab/posts/ask",
         note: "The pick, now on Posts. Offers things to ask, after Cosmos's search",

@@ -1,4 +1,5 @@
-import { ago, nameOf } from "../format";
+import { workspace } from "@/lib/workspace";
+import { ago, nameOf, slugFor } from "../format";
 import { add, setMaking, update, type Post } from "../store";
 import { canPublish } from "./publish";
 
@@ -74,23 +75,27 @@ function unpublished(posts: Post[]): Plan {
 }
 
 function followUp(posts: Post[], mentioned?: Post): Plan {
+  if (!posts.some((post) => !post.trashed)) return write(`Hello from ${workspace.name}`, "Company", [`Reading about ${workspace.name}`, "Planning a short hello"]);
   const about = mentioned?.title ? mentioned : posts.find((post) => !post.trashed && post.title && post.status === "published");
   if (!about) return { steps: [{ doing: "Looking for a post", ms: 900 }], reply: () => ({ text: "There’s no post to follow up yet." }) };
+  return write(titles[about.id] ?? `${about.title}, continued`, about.category, [`Reading “${nameOf(about)}”`, "Planning what comes next"]);
+}
+
+/** Adds a draft to the list while you watch. */
+function write(title: string, category: string | undefined, before: string[]): Plan {
   const id = crypto.randomUUID();
-  const title = titles[about.id] ?? `${about.title}, continued`;
   new Image().src = cover;
   new Image().src = cover.replace("/132/132", "/640/360");
   return {
     makes: id,
     steps: [
-      { doing: `Reading “${nameOf(about)}”`, ms: 1200 },
-      { doing: "Planning what comes next", ms: 1200 },
+      ...before.map((doing) => ({ doing, ms: 1200 })),
       {
         doing: "Writing the draft",
         ms: 2600,
         run: () => {
           setMaking({ id, stage: "writing", kind: "draft" });
-          add({ id, title, slug: title.toLowerCase().replace(/[^a-z0-9\s]/g, "").trim().split(/\s+/).slice(0, 8).join("-"), category: about.category });
+          add({ id, title, slug: slugFor(title), category });
         },
       },
       { doing: "Choosing a cover", ms: 1300, run: () => update([id], { cover }) },
@@ -110,7 +115,7 @@ function publish(posts: Post[], post?: Post): Plan {
       reply: () =>
         waiting.length
           ? { text: "Which one? Pick one here, or type @ to find it.", choices: waiting.slice(0, 3).map((one) => `Publish @${one.title}`) }
-          : { text: "Everything is already live." },
+          : { text: posts.some((one) => !one.trashed) ? "Everything is already live." : "There’s nothing to publish yet." },
     };
   }
   return {

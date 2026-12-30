@@ -25,6 +25,7 @@ const after = (post: Post) => `Write a follow-up to @${post.title}`;
 /** Things to ask, from the posts that are really there. Best first. */
 export function ideas(posts: Post[]) {
   const all = titled(posts);
+  if (!all.length) return ["Write our first post"];
   // Short enough to read whole in the field.
   const short = all.filter((post) => post.title.length <= 34);
   const newest = short[0];
