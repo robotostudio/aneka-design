@@ -15,6 +15,7 @@ import { Review } from "./ai/review";
 import { Suggestions } from "./ai/suggestions";
 import { AppShell } from "@/components/app-shell";
 import { Icon } from "@/components/icon";
+import { setSession } from "@/sections/sign-in/session";
 import { MediaPicker } from "@/sections/media/media-picker";
 import { add as addRow, update as updateRow, usePosts } from "@/sections/posts/store";
 import { detailsOf, PostDocument, setTitle, step, undoKey } from "./details";
@@ -338,6 +339,12 @@ function Post({ insight, ask, lab }: Pick<Props, "insight" | "ask" | "lab">) {
     const warn = (event: BeforeUnloadEvent) => event.preventDefault();
     addEventListener("beforeunload", warn);
     return () => removeEventListener("beforeunload", warn);
+  }, [atRisk, dirty]);
+  // Logging out asks first too. A save that's simply on its way doesn't count.
+  useEffect(() => {
+    if (!atRisk || !dirty) return;
+    setSession({ unsaved: 1 });
+    return () => setSession({ unsaved: 0 });
   }, [atRisk, dirty]);
 
   const openLink = () => setLinking(startLink(editor));
