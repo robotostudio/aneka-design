@@ -33,7 +33,7 @@ import { PublishButton } from "./publish-button";
 import { Notices, SaveStatus, type Notice } from "./save-status";
 import { openRecord } from "./samples";
 import { SlashMenu } from "./slash-menu";
-import { edit, getState, hasUnpublishedChanges, isBlank, isOpen, saveNow, start, useWrite, whenLeaving, type Post as PostContent, type Published, type State as WriteState } from "./store";
+import { edit, getState, hasUnpublishedChanges, isBlank, isOpen, landPublish, saveNow, start, useWrite, whenLeaving, type Post as PostContent, type Published, type State as WriteState } from "./store";
 import { Tooltips } from "./tooltips";
 import { setOthers } from "./url";
 import { UrlField } from "./url-field";
@@ -161,11 +161,11 @@ function KeepRow({ id, fresh }: { id: string; fresh?: boolean }) {
     if (isOpen(draftFor(id))) writeRow(id, getState());
   }, [id, savedAt, published]);
 
-  // Leaving before a save lands shouldn't leave the row behind.
+  // Leaving before a save or a publish lands shouldn't leave the row behind.
   useEffect(() => {
-    whenLeaving((last) => last.dirty && writeRow(id, last));
+    whenLeaving((last) => writeRow(id, last));
     return () => {
-      if (getState().dirty && isOpen(draftFor(id))) writeRow(id, getState());
+      if (isOpen(draftFor(id)) && (landPublish() || getState().dirty)) writeRow(id, getState());
     };
   }, [id]);
   return null;

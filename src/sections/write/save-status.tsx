@@ -40,6 +40,9 @@ export function Notices({
 }) {
   const { status, dirty } = useWrite();
   const [copied, setCopied] = useState(false);
+  // Trying again doesn't mean it's working again.
+  const [failing, setFailing] = useState(false);
+  if (status !== "saving" && failing !== (status === "failed")) setFailing(status === "failed");
 
   useEffect(() => {
     if (!notice) return;
@@ -74,30 +77,6 @@ export function Notices({
             </div>
           </div>
         )}
-        {status === "failed" && (
-          <div className={pill}>
-            <Icon name="warning" className="text-red-base" />
-            <p>
-              <span className="font-medium">Your latest words aren&apos;t saved.</span>{" "}
-              <span className="text-text-secondary">They&apos;re kept in this browser, and we&apos;ll keep trying.</span>
-            </p>
-            <div className="flex gap-1">
-              <Button
-                mode="ghost"
-                onClick={() => {
-                  copyText();
-                  setCopied(true);
-                  setTimeout(() => setCopied(false), 1600);
-                }}
-              >
-                {copied ? "Copied" : "Copy text"}
-              </Button>
-              <Button mode="tertiary" onClick={saveNow}>
-                Try now
-              </Button>
-            </div>
-          </div>
-        )}
         {status === "offline" && (
           <div className={`${pill} pr-4!`}>
             <Icon name="warning" className="text-amber-base" />
@@ -111,7 +90,36 @@ export function Notices({
             </p>
           </div>
         )}
+        {/* The pill below comes and goes with each try. This is said once, until it saves. */}
+        <p className="sr-only">
+          {failing && "Your latest words aren't saved. They're kept in this browser, and we'll keep trying."}
+          {copied && " Copied"}
+        </p>
       </div>
+      {status === "failed" && (
+        <div className={pill}>
+          <Icon name="warning" className="text-red-base" />
+          <p>
+            <span className="font-medium">Your latest words aren&apos;t saved.</span>{" "}
+            <span className="text-text-secondary">They&apos;re kept in this browser, and we&apos;ll keep trying.</span>
+          </p>
+          <div className="flex gap-1">
+            <Button
+              mode="ghost"
+              onClick={() => {
+                copyText();
+                setCopied(true);
+                setTimeout(() => setCopied(false), 1600);
+              }}
+            >
+              {copied ? "Copied" : "Copy text"}
+            </Button>
+            <Button mode="tertiary" onClick={saveNow}>
+              Try now
+            </Button>
+          </div>
+        </div>
+      )}
       {children}
     </div>
   );
