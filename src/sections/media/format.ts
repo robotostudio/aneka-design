@@ -1,6 +1,9 @@
 import { workspace } from "@/lib/workspace";
 import type { MediaItem } from "./store";
 
+/** Times read the same as in Posts. */
+export { ago } from "@/sections/posts/format";
+
 export function size(bytes: number) {
   const mb = bytes / 1024 / 1024;
   return mb < 1 ? `${Math.max(1, Math.round(mb * 1024))} KB` : `${mb.toFixed(1)} MB`;
@@ -9,16 +12,6 @@ export function size(bytes: number) {
 export function length(seconds: number) {
   const whole = Math.round(seconds);
   return `${Math.floor(whole / 60)}:${String(whole % 60).padStart(2, "0")}`;
-}
-
-export function ago(time: number) {
-  const minutes = Math.round((Date.now() - time) / 60_000);
-  if (minutes < 1) return "Just now";
-  if (minutes < 60) return `${minutes}m ago`;
-  if (minutes < 24 * 60) return `${Math.round(minutes / 60)}h ago`;
-  const days = Math.round(minutes / 60 / 24);
-  if (days < 30) return `${days}d ago`;
-  return new Date(time).toLocaleDateString("en-US", { day: "numeric", month: "short" });
 }
 
 export const dimensions = ({ width, height }: MediaItem) => (width ? `${width} × ${height}` : "");

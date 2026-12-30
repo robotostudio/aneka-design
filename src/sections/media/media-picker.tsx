@@ -3,6 +3,7 @@
 import { useId, useLayoutEffect, useRef, useState, type KeyboardEvent } from "react";
 import { Button } from "@/components/button";
 import { Icon } from "@/components/icon";
+import { Tooltips } from "@/sections/write/tooltips";
 import { readFile } from "./files";
 import { matches } from "./format";
 import { PickTile } from "./pick-tile";
@@ -28,6 +29,14 @@ const tabs = [
 ] as const;
 const none: MediaItem[] = [];
 
+type Kept = { at: number; place: string; chosen: string[]; active?: string; written: Record<string, string>; arriving: string[] };
+/** What was chosen when it last closed without inserting. People leave a dialog without reading, so that never costs anything. */
+let kept: Kept | undefined;
+const keptFor = 2 * 60_000;
+/** Only for the same post, and the same kind of file. */
+const placeOf = (kind: string) => `${location.pathname}${location.search}|${kind}`;
+const recall = (kind: string) => (kept && kept.place === placeOf(kind) && Date.now() - kept.at < keptFor ? kept : undefined);
+
 /**
  * Chooses files for a post, or uploads new ones. The size and layout are Profound's "Add from Knowledge Bases".
  * Render it to open it. `onPick` gets the files in the order they were chosen, with alt text for this post only.
@@ -42,19 +51,19 @@ export function MediaPicker({
   onClose: () => void;
 }) {
   const all = useMedia();
-  const items = (all ?? none).filter((item) => !item.deleted && (kind === "all" || item.kind === kind || item.upload?.status === "refused"));
+  const items = (all ?? none).filter((item) => !item.deleted && !item.aside && (kind === "all" || item.kind === kind || item.upload?.status === "refused"));
 
   const [tab, setTab] = useState<"all" | "image" | "video">("all");
   const [query, setQuery] = useState("");
-  const [chosen, setChosen] = useState<string[]>([]);
+  const [chosen, setChosen] = useState<string[]>(() => recall(kind)?.chosen ?? []);
   /** The file whose alt text shows at the bottom. */
-  const [active, setActive] = useState<string>();
+  const [active, setActive] = useState(() => recall(kind)?.active);
   /** Alt text written here. It goes to the post and leaves the library alone. */
-  const [written, setWritten] = useState<Record<string, string>>({});
+  const [written, setWritten] = useState<Record<string, string>>(() => recall(kind)?.written ?? {});
   const [focused, setFocused] = useState<string>();
   const [pointed, setPointed] = useState<string>();
   const [shift, setShift] = useState(false);
-  const [arriving, setArriving] = useState<string[]>([]);
+  const [arriving, setArriving] = useState<string[]>(() => recall(kind)?.arriving ?? []);
 
   const id = useId();
   const dialog = useRef<HTMLDialogElement>(null);
@@ -127,8 +136,20 @@ export function MediaPicker({
     }
   }
 
+  /** Esc, the × and a click outside. Opening it again soon brings back what was chosen. */
+  function leave() {
+    kept = { at: Date.now(), place: placeOf(kind), chosen, active, written, arriving };
+    onClose();
+  }
+  /** Cancel means it. */
+  function cancel() {
+    kept = undefined;
+    onClose();
+  }
+
   function insert(list: MediaItem[]) {
     if (!list.length) return;
+    kept = undefined;
     onPick(
       list.map((item) => {
         // The one on show has been seen, so inserting it accepts what it says.
@@ -170,7 +191,7 @@ export function MediaPicker({
   const uploading = items.filter((item) => arriving.includes(item.id) && (item.upload?.status === "uploading" || item.upload?.status === "waiting")).length;
   const unchecked = picked.filter((item) => item.id !== last?.id && needsAlt(item) && !written[item.id]?.trim());
   const uploadButton = (
-    <Button start={<Icon name="upload" />} title={limits} onClick={() => files.current?.click()}>
+    <Button start={<Icon name="upload" />} data-tip={limits} onClick={() => files.current?.click()}>
       Upload
     </Button>
   );
@@ -187,9 +208,9 @@ export function MediaPicker({
       onKeyUp={(event) => event.key === "Shift" && setShift(false)}
       onCancel={(event) => {
         event.preventDefault();
-        onClose();
+        leave();
       }}
-      onPointerDown={(event) => event.target === event.currentTarget && onClose()}
+      onPointerDown={(event) => event.target === event.currentTarget && leave()}
       className={`m-auto h-[min(600px,calc(100dvh-48px))] w-[min(920px,calc(100vw-48px))] max-w-none overflow-hidden rounded-16 bg-bg-base text-text-primary shadow-ring ${s.dialog}`}
     >
       <div className="relative flex h-full flex-col">
@@ -200,7 +221,9 @@ export function MediaPicker({
           <button
             type="button"
             aria-label="Close"
-            onClick={onClose}
+            data-tip="Close"
+            data-keys="Esc"
+            onClick={leave}
             className="flex size-6 items-center justify-center rounded-8 text-text-tertiary hover:bg-bg-tertiary hover:text-text-primary"
           >
             <Icon name="close" />
@@ -322,7 +345,7 @@ export function MediaPicker({
           ) : (
             <span className="grow" />
           )}
-          <Button onClick={onClose}>Cancel</Button>
+          <Button onClick={cancel}>Cancel</Button>
           <Button
             mode={picked.length ? "primary" : "secondary"}
             disabled={!picked.length}
@@ -334,6 +357,8 @@ export function MediaPicker({
         </footer>
         {over && <DropHint className="absolute inset-0" />}
       </div>
+      {/* The page's own tooltips are behind this. */}
+      <Tooltips />
       <input
         ref={files}
         type="file"

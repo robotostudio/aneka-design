@@ -66,7 +66,7 @@ export function PickTile({
           type="button"
           tabIndex={current ? 0 : -1}
           aria-label={`${stopped(item) ? "Remove" : "Cancel"} ${item.name}`}
-          title={stopped(item) ? "Remove" : "Cancel"}
+          data-tip={stopped(item) ? "Remove" : "Cancel"}
           onClick={() => dismiss([item.id])}
           className="absolute top-2 right-2 z-10 flex size-6 items-center justify-center rounded-6 bg-bg-base/80 text-text-secondary hover:text-text-primary"
         >

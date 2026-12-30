@@ -48,7 +48,14 @@ Decisions by the user that apply across sections. Newest at the bottom of each l
 
 ## Media
 
+- `/media` is the library with the AI Marketer bar: Upload sits beside the bar, and one suggestion at a time says what you'd gain and does it. This replaces the "Needs alt text" tab. (30 Dec)
+- Messages about a file name it, as in Posts, and tooltips are Write's, with the keys in them. (30 Dec)
+- Media's header stays as it is when scrolling. (30 Dec)
+- Inserting a file accepts the suggested alt text that's showing. (30 Dec)
 - Files dropped straight into a post also join the library. (30 Dec)
+- Start with the library, based on Profound's Artifacts. The picker inside a post reuses it. (29 Dec)
+- The demo includes suggested alt text, faked, even though PRO-7 leaves it out. (29 Dec)
+- Deleting a file doesn't ask first. It offers Undo instead, unlike PRO-7. (29 Dec)
 
 ## Sidebar
 

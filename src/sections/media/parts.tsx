@@ -3,7 +3,7 @@
 import { useId, useRef, type KeyboardEvent, type ReactNode } from "react";
 import { Icon, type IconName } from "@/components/icon";
 
-export type MenuItem = { label: string; icon?: IconName; checked?: boolean; danger?: boolean; run: () => void };
+export type MenuItem = { label: string; icon?: IconName; checked?: boolean; danger?: boolean; /** The key that does the same from the grid. */ keys?: string; run: () => void };
 
 /**
  * Palermo's dropdown: 12px corners, 4px padding, 34px rows, no enter animation.
@@ -86,6 +86,7 @@ export function Menu({
             {item.icon && <Icon name={item.icon} />}
             <span className="grow">{item.label}</span>
             {item.checked && <Icon name="check" className="text-text-tertiary" />}
+            {item.keys && <kbd className="font-sans font-normal text-text-tertiary">{item.keys}</kbd>}
           </button>
         ))}
       </div>

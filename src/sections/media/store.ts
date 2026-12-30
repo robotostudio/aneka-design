@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from "react";
-import { readFile, readFiles, saveFile } from "./files";
-import { sampleLibrary } from "./samples";
+import { dropFiles, readFile, readFiles, saveFile } from "./files";
+import { sampleLibrary, sampleUploads } from "./samples";
 
 export type Upload =
   | { status: "waiting" | "uploading"; progress: number }
@@ -31,10 +31,14 @@ export type MediaItem = {
   duration?: number;
   by: string;
   at: number;
+  /** In Trash. Posts that use it still show it. */
   deleted?: boolean;
+  deletedAt?: number;
   /** The file came from this computer and lives in the browser's storage. */
   local?: boolean;
   upload?: Upload;
+  /** Dropped into a post and then refused. Only that post hears about it, and why. */
+  aside?: boolean;
 };
 
 export type Incoming = {
@@ -72,6 +76,14 @@ function commit(next: MediaItem[]) {
   }
 }
 
+/** Samples used to load from the web, and a browser that saved them then still has those addresses. */
+const saves = new Set([...sampleLibrary(), ...sampleUploads()].map((item) => item.src));
+function here(address: string) {
+  if (address.endsWith("/cc0-videos/flower.mp4")) return "/samples/flower.mp4";
+  const [, id, width] = /picsum\.photos\/id\/(\d+)\/(\d+)/.exec(address) ?? [];
+  return id && saves.has(`/samples/${id}-1600.webp`) ? `/samples/${id}-${Number(width) > 640 ? 1600 : 640}.webp` : address;
+}
+
 async function start() {
   let saved: MediaItem[] | undefined;
   try {
@@ -85,7 +97,12 @@ async function start() {
   commit([
     ...(items ?? []),
     ...saved.flatMap((item) => {
-      if (!item.local) return item;
+      // The sample workspace used to be Acme. The id stays, for posts that use it.
+      if (item.id === "sample-acme-logo-light.png") {
+        const logo = sampleLibrary().find(({ name }) => name === "roboto-logo-light.png");
+        return logo ? { ...item, name: logo.name, title: logo.title, alt: logo.alt, src: logo.src, thumb: logo.thumb, width: logo.width, height: logo.height } : item;
+      }
+      if (!item.local) return { ...item, src: here(item.src), thumb: here(item.thumb) };
       const file = files.get(item.id);
       if (!file) return [];
       const src = URL.createObjectURL(file);
@@ -116,11 +133,31 @@ export const useMedia = () => useSyncExternalStore(subscribe, () => items, () =>
 /** One file by its id, for a post that uses it. Deleted files still resolve, so posts keep showing them. */
 export const useMediaItem = (id: string | null) => useMedia()?.find((item) => item.id === id);
 
+/** What's in Trash, latest first. Undefined while the library loads. */
+export function useTrashedMedia() {
+  return useMedia()
+    ?.filter((item) => item.deleted)
+    .sort((a, b) => (b.deletedAt ?? 0) - (a.deletedAt ?? 0));
+}
+
+export function moveToTrash(ids: string[]) {
+  const deletedAt = Date.now();
+  commit((items ?? []).map((item) => (ids.includes(item.id) ? { ...item, deleted: true, deletedAt } : item)));
+}
+
+/** Puts files back where they were in the library. */
+export function restore(ids: string[]) {
+  commit((items ?? []).map((item) => (ids.includes(item.id) ? { ...item, deleted: undefined, deletedAt: undefined } : item)));
+}
+
 export function update(id: string, change: Partial<MediaItem>) {
   commit((items ?? []).map((item) => (item.id === id ? { ...item, ...change } : item)));
 }
 
-export const dismiss = (ids: string[]) => commit((items ?? []).filter((item) => !ids.includes(item.id)));
+export function dismiss(ids: string[]) {
+  void dropFiles(ids);
+  commit((items ?? []).filter((item) => !ids.includes(item.id)));
+}
 
 export const setConnection = (next: typeof connection) => {
   connection = next;
@@ -202,7 +239,8 @@ export function addDropped(files: File[], accept: "all" | "image" | "video" = "a
     // Its size and length take a moment to read.
     void readFile(file).then(({ width = 0, height = 0, duration }) => {
       const reason = problemWith({ name: file.name, type: file.type, size: file.size, duration });
-      update(id, { width, height, duration, ...(reason && { upload: { status: "refused", reason } }) });
+      if (reason) void dropFiles([id]);
+      update(id, { width, height, duration, ...(reason && { aside: true, upload: { status: "refused", reason } }) });
     });
     return { id, kind };
   });
@@ -257,6 +295,9 @@ function send(id: string) {
 const written = new Map(sampleLibrary().map((item) => [item.name, item.suggestion || item.alt]));
 export const canSuggest = (item: MediaItem) =>
   item.kind === "image" && Boolean(pending.get(item.id)?.suggestion || (!item.local && written.get(item.name)));
+
+/** What it would say about a picture, if it knows it. */
+export const suggestionFor = (item: MediaItem) => pending.get(item.id)?.suggestion || (item.local ? undefined : written.get(item.name));
 
 export function suggest(id: string) {
   const item = find(id);

@@ -57,6 +57,49 @@
   background: currentColor;
   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 13l6 6L20 6'/%3E%3C/svg%3E") center / contain no-repeat;
 }
+/* Closes when there's nothing left to suggest, and the pictures move up. */
+.step {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows 280ms cubic-bezier(0.2, 0, 0, 1),
+    opacity 150ms ease-out;
+}
+.step[data-open] {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+/* What's behind the floating bar sinks into the page, so the bar and Upload stand clear of bright photos. */
+.shade {
+  background: linear-gradient(
+    to top,
+    color-mix(in srgb, var(--color-bg-primary) 84%, transparent) 20%,
+    color-mix(in srgb, var(--color-bg-primary) 60%, transparent) 48%,
+    color-mix(in srgb, var(--color-bg-primary) 20%, transparent) 76%,
+    transparent
+  );
+}
+/* An open panel is taller than the shade, so it brings its own. */
+.halo {
+  box-shadow: 0 0 56px 20px color-mix(in srgb, var(--color-bg-primary) 75%, transparent);
+}
+/* Two steps of blur, so it comes on gradually and not at a line. */
+.shade::before,
+.shade::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+.shade::before {
+  backdrop-filter: blur(2px);
+  mask: linear-gradient(to top, #000 50%, transparent 90%);
+}
+.shade::after {
+  backdrop-filter: blur(8px);
+  mask: linear-gradient(to top, #000 25%, transparent 65%);
+}
 .skeleton {
   animation: pulse 2s ease-in-out infinite;
 }
@@ -98,6 +141,7 @@
   .skeleton {
     animation: none;
   }
+  .step,
   .closing,
   .closing::backdrop {
     transition: none;
