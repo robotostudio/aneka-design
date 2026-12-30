@@ -24,13 +24,20 @@ export function closeOnPressAway(inside: HTMLElement | null, close: () => void) 
   };
 }
 
-/** Open state that closes on a click outside or Escape. */
-export function usePopover() {
+/**
+ * Open state that closes on a click outside or Escape. With `through`, that click also does what it normally would,
+ * for a pop-up that has nothing left to ask.
+ */
+export function usePopover(through = false) {
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (!open) return;
-    const stop = closeOnPressAway(root.current, () => setOpen(false));
+    const outside = (event: PointerEvent) => {
+      if (!root.current?.contains(event.target as Node)) setOpen(false);
+    };
+    if (through) document.addEventListener("pointerdown", outside);
+    const stop = through ? () => document.removeEventListener("pointerdown", outside) : closeOnPressAway(root.current, () => setOpen(false));
     const escape = (event: globalThis.KeyboardEvent) => {
       if (event.key !== "Escape") return;
       setOpen(false);
@@ -41,7 +48,7 @@ export function usePopover() {
       stop();
       document.removeEventListener("keydown", escape);
     };
-  }, [open]);
+  }, [open, through]);
   return { open, setOpen, root };
 }
 

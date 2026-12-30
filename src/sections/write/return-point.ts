@@ -4,16 +4,17 @@ import { useEffect, type RefObject } from "react";
 import { getDraft } from "./store";
 
 /** Where you were in a post. The scroll is kept as a paragraph, because pictures above it can take a moment to load. */
-type Place = { draft: string; from: number; to: number; writing: boolean; block: number; offset: number };
+type Place = { page: string; draft: string; from: number; to: number; writing: boolean; block: number; offset: number };
 
 const key = "aneka-write-place";
-/** Only after a refresh. Opening a post from the list starts at the top. */
+/** Only when this post is the page that was refreshed. Opening it from the list starts at the top. */
 let place: Place | null | undefined;
 function lastPlace() {
   if (place !== undefined) return place;
   const [load] = performance.getEntriesByType("navigation") as PerformanceNavigationTiming[];
   try {
-    place = load?.type === "reload" ? JSON.parse(sessionStorage.getItem(key) ?? "null") : null;
+    const kept: Place | null = JSON.parse(sessionStorage.getItem(key) ?? "null");
+    place = load?.type === "reload" && load.name === kept?.page ? kept : null;
   } catch {
     place = null;
   }
@@ -31,7 +32,7 @@ export function useReturnPoint(editor: Editor, scroller: RefObject<HTMLElement |
     const leave = () => {
       const { from, to } = editor.state.selection;
       const block = page.scrollTop ? [...dom.children].findIndex((child) => offsetOf(child) + child.clientHeight > 0) : -1;
-      const now: Place = { draft: getDraft(), from, to, writing: dom.contains(document.activeElement), block, offset: block < 0 ? 0 : offsetOf(dom.children[block]) };
+      const now: Place = { page: location.href, draft: getDraft(), from, to, writing: dom.contains(document.activeElement), block, offset: block < 0 ? 0 : offsetOf(dom.children[block]) };
       try {
         sessionStorage.setItem(key, JSON.stringify(now));
       } catch {

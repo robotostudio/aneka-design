@@ -30,10 +30,11 @@ export function PublishButton({
 }) {
   const state = useWrite();
   const { post, status, published, publishing } = state;
-  const { open, setOpen, root } = usePopover();
   const [copied, setCopied] = useState(false);
   const changed = hasUnpublishedChanges(state);
-  const live = published && !changed;
+  const live = !!published && !changed;
+  // Once it's live there's nothing left to decide, so the next click goes wherever it was going.
+  const { open, setOpen, root } = usePopover(live);
   const moving = !!published && published.slug !== post.slug;
   const taken = open ? ownerOf(post.slug) : undefined;
   const noAlt = open ? imagesWithoutAlt(editor) : [];
