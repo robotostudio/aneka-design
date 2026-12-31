@@ -8,13 +8,12 @@ Decisions by the user that apply across sections. Newest at the bottom of each l
 - Follow Profound's design system and product patterns. (28 Dec)
 - Demo scope comes from the January 6 milestone in Linear. Publishing, scheduling, review, history and preview have no demo ticket. (28 Dec)
 - Leave tech lead questions out of reports. (28 Dec)
-- The sample workspace is Roboto Studio, with its R mark, robotostudio.com addresses and logo in Media. Use it wherever sample content needs a company, and keep it subtle. Name and domain come from `src/lib/workspace.ts`. (29 Dec)
 - The demo opens on a full workspace, not an empty one. (29 Dec, Posts)
 
 ## Look
 
-- Dark is the default. (28 Dec)
 - The sample workspace is Roboto Studio, with its R mark, robotostudio.com addresses and logo in Media. Use it wherever sample content needs a company, and keep it subtle. Name and domain come from `src/lib/workspace.ts`. (29 Dec)
+- Dark is the default. (28 Dec)
 
 ## Sign in
 
@@ -39,6 +38,7 @@ Decisions by the user that apply across sections. Newest at the bottom of each l
 
 ## Write
 
+- Logging out with unsaved words asks first. (30 Dec)
 - The editor with the content gap chip is live at `/write`. `/write?post=<id>` opens a post, and `/write` starts a new one. (30 Dec)
 - Write starts as a close match to Profound's own editor, Documents, then adds what a post needs. (29 Dec)
 - Publishing is in the demo, as a light version: publish, live, and publish changes. Scheduling, review, history and preview stay out. (29 Dec)
@@ -60,16 +60,32 @@ Decisions by the user that apply across sections. Newest at the bottom of each l
 - The demo includes suggested alt text, faked, even though PRO-7 leaves it out. (29 Dec)
 - Deleting a file doesn't ask first. It offers Undo instead, unlike PRO-7. (29 Dec)
 
+## Pages
+
+- Blocks have to be visual. You always see the real block at full size, never only a list of fields or a tiny thumbnail. That's the problem to solve, and what page builders such as Sanity get wrong. (30 Dec)
+- Editing should feel as close as possible to the published page, and instant. (30 Dec)
+- Start with direction A, on the page itself. The rail-and-fields builder (round 1 in Paper) is out. (30 Dec)
+- The page still needs a traditional field box at the side, as in the Paper experiments. It goes alongside editing on the page, and doesn't replace it. (30 Dec)
+- AI Marketer writes a new page block by block, in view. What it can't know, such as a date, a price or a customer's words, is left as a marked [blank], never made up. (30 Dec, our proposal, built after the user said to start on new pages)
+- The field panel also shows the whole page as a nested structure, for people who work that way. Enterprise is the top priority. (30 Dec)
+- The builder stays still unless you move it. The user found the first version jumpy and easy to get lost in. (30 Dec)
+- Pages has no January 6 ticket, but the user is aiming to have it in the demo. (30 Dec)
+
 ## Sidebar
 
+- Trash is one screen for posts and media, with Restore. Posts builds it, Media supplies its deleted files. (30 Dec)
 - Posts comes first, above Pages. (28 Dec)
 - Trash is in the sidebar. (28 Dec)
 - The environment switch in the footer is fine for now, to be iterated on later. (28 Dec)
 - The top stays calm: no divider under New post, and room around it. Lines between groups show only when collapsed, as on Profound. (29 Dec)
+
+## Shared
+
 - One tooltip everywhere. `AppShell` shows it: add `data-tip`, and `data-keys` for the shortcut, to any control. A dialog needs its own `<Tooltips />`, because it covers the shell's. (30 Dec, Pages)
 
 ## How we work
 
+- Fixing review findings must not change how anything works, looks or feels. If a fix would, leave it and ask the user. (30 Dec)
 - This is a frontend prototype. Focus on how it works and feels in the browser, fake the rest, and ignore backend specs. (29 Dec)
 - The Paper screens are a first pass by an agent. Each section gets proper research, ideas and iterations with the user. (29 Dec)
 - Code and Paper together, back and forth, with one session per section. (29 Dec)

@@ -1,0 +1,542 @@
+/* The page's scale. Registered so it can animate, and everything placed with it moves together. */
+@property --s {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 1;
+}
+
+.canvas {
+  height: 100%;
+  overflow: hidden auto;
+  overflow-anchor: none;
+  scrollbar-gutter: stable;
+}
+.canvas[data-ready] {
+  transition: padding-right 280ms cubic-bezier(0.2, 0, 0, 1);
+}
+.frame {
+  position: relative;
+  width: calc(var(--w) * var(--s) * 1px);
+  height: calc(var(--h) * var(--s) * 1px);
+  margin: 24px auto 128px;
+}
+.canvas[data-ready] .frame {
+  transition: --s 280ms cubic-bezier(0.2, 0, 0, 1);
+}
+.page {
+  position: relative;
+  width: calc(var(--w) * 1px);
+  transform: scale(var(--s));
+  transform-origin: 0 0;
+  border-radius: calc(8px / var(--s));
+  user-select: none;
+}
+.layer {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+
+/* Blue with a white line inside it, so it shows on any customer's colours. */
+.block {
+  position: relative;
+  outline: none;
+  cursor: default;
+}
+.block::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+.frame:not([data-trying]) .block:not([data-on]):hover::after {
+  box-shadow:
+    inset 0 0 0 calc(1px / var(--s)) var(--color-blue-base),
+    inset 0 0 0 calc(2px / var(--s)) #ffffff80;
+}
+.block[data-on]::after,
+.block[data-block="ghost"]::after,
+.block:focus-visible::after {
+  box-shadow:
+    inset 0 0 0 calc(2px / var(--s)) var(--color-blue-base),
+    inset 0 0 0 calc(3px / var(--s)) #ffffffb3;
+}
+.block[data-block="ghost"] {
+  cursor: pointer;
+}
+.block[data-block="ghost"] * {
+  pointer-events: none;
+}
+.frame[data-far] .block {
+  cursor: grab;
+}
+.frame[data-dragging] {
+  cursor: grabbing;
+}
+.frame[data-dragging] .block {
+  pointer-events: none;
+  transition: transform 220ms cubic-bezier(0.2, 0, 0, 1);
+}
+.frame[data-dragging] .block[data-held] {
+  z-index: 3;
+  transition: none;
+  box-shadow: 0 calc(16px / var(--s)) calc(48px / var(--s)) #00000059;
+}
+
+.words {
+  outline: none;
+  white-space: pre-wrap;
+  min-width: 1ch;
+}
+.block .words {
+  cursor: text;
+}
+.frame[data-far] .words {
+  cursor: inherit;
+}
+/* Only while you're in the block. Otherwise the page would show something visitors don't get. */
+.block[data-on] .words:empty::before {
+  content: attr(data-empty);
+  opacity: 0.35;
+}
+.block[data-on] .words {
+  user-select: text;
+  border-radius: calc(4px / var(--s));
+}
+
+.words[data-lit] {
+  border-radius: calc(4px / var(--s));
+  background: color-mix(in srgb, var(--color-blue-base) 22%, transparent);
+  box-shadow: 0 0 0 calc(4px / var(--s)) color-mix(in srgb, var(--color-blue-base) 22%, transparent);
+}
+.photo[data-lit]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 calc(3px / var(--s)) var(--color-blue-base);
+}
+
+.press {
+  position: relative;
+  display: inline-flex;
+}
+.press > :first-child {
+  flex: 1;
+}
+.goes {
+  position: absolute;
+  top: calc(100% + 8px / var(--s));
+  left: 0;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 232px;
+  height: 32px;
+  padding: 0 10px;
+  border-radius: 8px;
+  background: var(--color-bg-secondary);
+  color: var(--color-text-tertiary);
+  box-shadow: var(--shadow-menu);
+  font: 400 13px/18px var(--font-inter);
+  letter-spacing: 0;
+  transform: scale(calc(1 / var(--s)));
+  transform-origin: 0 0;
+  visibility: hidden;
+}
+.press:focus-within .goes {
+  visibility: visible;
+}
+.goes input {
+  min-width: 0;
+  flex: 1;
+  background: none;
+  color: var(--color-text-primary);
+  outline: none;
+}
+
+.photo {
+  position: relative;
+  overflow: hidden;
+  border-radius: 10px;
+}
+.photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.swap {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 10px;
+  border-radius: 8px;
+  background: var(--color-bg-secondary);
+  color: var(--color-text-primary);
+  box-shadow: var(--shadow-menu);
+  font: 450 13px/18px var(--font-inter);
+  white-space: nowrap;
+  transform: translate(-50%, -50%) scale(calc(1 / var(--s)));
+  opacity: 0;
+}
+.photo:hover .swap,
+.swap:focus-visible {
+  opacity: 1;
+}
+
+.item {
+  position: relative;
+}
+.itemTools {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  z-index: 3;
+  display: flex;
+  padding: 2px;
+  border-radius: 8px;
+  background: var(--color-bg-secondary);
+  color: var(--color-text-primary);
+  box-shadow: var(--shadow-menu);
+  transform: translate(-50%, -50%) scale(calc(1 / var(--s)));
+  visibility: hidden;
+}
+.itemTools[data-down] {
+  top: 50%;
+  right: 0;
+  left: auto;
+  transform: translate(0, -50%) scale(calc(1 / var(--s)));
+  transform-origin: 100% 50%;
+}
+.itemTools button {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+}
+.itemTools button:hover {
+  background: var(--color-bg-quaternary);
+}
+.itemTools button:disabled {
+  color: var(--color-text-quaternary);
+}
+/* Only on the one you've clicked into, so nothing follows the pointer around. */
+.item:focus-within > .itemTools {
+  visibility: visible;
+}
+
+.around {
+  position: absolute;
+  inset-inline: 0;
+  top: calc(var(--top) * var(--s) * 1px);
+  height: calc(var(--tall) * var(--s) * 1px);
+}
+/* It sits in the block's own top margin, and stays in view while a tall block scrolls. */
+.pill {
+  position: sticky;
+  top: 10px;
+  display: flex;
+  align-items: center;
+  width: max-content;
+  margin: 0 10px 0 auto;
+  padding: 3px;
+  border-radius: 12px;
+  background: var(--color-bg-primary);
+  box-shadow: var(--shadow-menu);
+  pointer-events: auto;
+  translate: 0 10px;
+}
+
+.edge {
+  position: absolute;
+  inset-inline: 0;
+  top: calc(var(--top) * var(--s) * 1px - 10px);
+  height: 20px;
+  display: grid;
+  place-items: center;
+  pointer-events: auto;
+}
+.edge::before {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  top: 9px;
+  height: 2px;
+  background: var(--color-blue-base);
+  opacity: 0;
+}
+.edge button {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: 24px;
+  padding: 0 5px;
+  border-radius: 12px;
+  background: var(--color-bg-primary);
+  color: var(--color-text-primary);
+  box-shadow: var(--shadow-menu);
+  font-weight: 450;
+  opacity: 0;
+}
+.edge button span {
+  display: none;
+  padding: 0 4px;
+}
+.edge[data-near] button,
+.edge:hover button,
+.edge button:focus-visible {
+  opacity: 1;
+}
+.edge:hover::before {
+  opacity: 1;
+}
+.edge:hover button {
+  transition: opacity 0s 80ms;
+}
+.edge:hover button span,
+.edge button:focus-visible span {
+  display: block;
+}
+
+.label {
+  position: absolute;
+  right: calc(100% + 12px);
+  top: calc((var(--top) + var(--tall) / 2) * var(--s) * 1px - 9px);
+  white-space: nowrap;
+  color: var(--color-text-tertiary);
+  animation: arrive 200ms 120ms ease-out backwards;
+}
+.label[data-on] {
+  color: var(--color-text-primary);
+}
+
+.fixed {
+  position: relative;
+  background: var(--ground);
+}
+/* The space a block has left, or is about to fill, shows as a hole in the page. */
+.frame[data-dragging] .page {
+  background: var(--color-bg-tertiary);
+}
+.fixed > span {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  padding: 5px 10px;
+  border-radius: 8px;
+  background: var(--color-bg-secondary);
+  color: var(--color-text-secondary);
+  box-shadow: var(--shadow-menu);
+  font: 400 13px/18px var(--font-inter);
+  white-space: nowrap;
+  transform: translate(-50%, -50%) scale(calc(1 / var(--s)));
+  opacity: 0;
+  pointer-events: none;
+}
+/* Waits, so passing over it on the way to something else shows nothing. */
+.fixed:hover > span {
+  opacity: 1;
+  transition: opacity 150ms 500ms;
+}
+
+.arrive {
+  animation: arrive 180ms ease-out;
+}
+@keyframes arrive {
+  from {
+    opacity: 0;
+    filter: blur(4px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .canvas[data-ready],
+  .canvas[data-ready] .frame,
+  .frame[data-dragging] .block {
+    transition: none;
+  }
+  .arrive,
+  .label {
+    animation: none;
+  }
+}
+
+.dock {
+  transition: padding-right 280ms cubic-bezier(0.2, 0, 0, 1);
+}
+@media (prefers-reduced-motion: reduce) {
+  .dock {
+    transition: none;
+  }
+}
+/* Room for a first screen, so the header and footer stand where they will. */
+.empty {
+  display: grid;
+  place-items: center;
+  min-height: 620px;
+  background: var(--ground);
+}
+.empty > div {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  color: var(--muted);
+  font: 400 13px/18px var(--font-inter);
+  transform: scale(calc(1 / var(--s)));
+}
+.empty p:first-child {
+  color: var(--ink);
+  font-weight: 500;
+}
+.empty button {
+  margin-top: 12px;
+}
+.block[data-trial] {
+  cursor: pointer;
+}
+.block[data-trial] * {
+  pointer-events: none;
+}
+.canvas .block[data-trial]:hover::after {
+  box-shadow: none;
+}
+
+/* While you try a block, or carry one, the rest steps back and stays where it is. */
+.block {
+  transition: opacity 150ms;
+}
+.frame[data-adding] .block:not([data-block="ghost"]) {
+  opacity: 0.35;
+}
+.block[data-away] {
+  opacity: 0.35;
+}
+.frame[data-carrying] {
+  cursor: grabbing;
+}
+.frame[data-carrying] .block {
+  pointer-events: none;
+}
+.line {
+  position: absolute;
+  inset-inline: 0;
+  top: calc(var(--top) * var(--s) * 1px - 2px);
+  height: 4px;
+  background: var(--color-blue-base);
+  box-shadow: 0 0 0 1px #ffffffb3;
+}
+.copy {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 50;
+  width: 240px;
+  overflow: hidden;
+  border-radius: 12px;
+  background: var(--color-bg-primary);
+  box-shadow: var(--shadow-popover);
+  pointer-events: none;
+  /* Until the first frame puts it by the pointer. */
+  transform: translate(-999px, 0);
+}
+.copyFrame {
+  max-height: 150px;
+  overflow: hidden;
+}
+.copyFrame > div {
+  width: calc(var(--w) * 1px);
+  zoom: var(--s);
+}
+.copy p {
+  padding: 7px 12px;
+}
+
+.outline {
+  position: absolute;
+  top: 50%;
+  left: 2px;
+  z-index: 10;
+  transform: translateY(-50%);
+}
+.lines {
+  display: grid;
+  gap: 7px;
+  padding: 12px 6px;
+}
+.lines span {
+  width: 8px;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--color-fill-tertiary);
+}
+.lines span[data-here] {
+  width: 12px;
+  background: var(--color-text-primary);
+}
+.names {
+  position: absolute;
+  top: 50%;
+  left: 4px;
+  width: 184px;
+  padding: 4px;
+  border-radius: 12px;
+  background: var(--color-bg-primary);
+  box-shadow: var(--shadow-menu);
+  transform: translateY(-50%);
+  opacity: 0;
+  pointer-events: none;
+}
+.outline:is(:hover, :focus-within) .names {
+  opacity: 1;
+  pointer-events: auto;
+}
+.names button {
+  display: block;
+  width: 100%;
+  height: 30px;
+  padding: 0 8px;
+  border-radius: 8px;
+  text-align: left;
+  color: var(--color-text-secondary);
+}
+.names button:hover {
+  background: var(--color-bg-tertiary);
+}
+.names button[aria-current] {
+  color: var(--color-text-primary);
+  font-weight: 450;
+}
+
+.sizer {
+  position: absolute;
+  top: 24px;
+  bottom: 24px;
+  right: calc(var(--panel) + 8px);
+  z-index: 21;
+  width: 9px;
+  cursor: col-resize;
+  outline: none;
+}
+.sizer::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 3px;
+  width: 3px;
+  height: 32px;
+  border-radius: 2px;
+  background: var(--color-fill-tertiary);
+  opacity: 0;
+  transform: translateY(-50%);
+  transition: opacity 150ms;
+}
+.sizer:is(:hover, :active, :focus-visible)::after {
+  opacity: 1;
+}

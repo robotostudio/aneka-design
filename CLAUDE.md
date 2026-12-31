@@ -25,6 +25,7 @@ One Claude session per section, all in this one checkout on one dev server (http
 | Posts | `aneka-posts` | `src/app/posts`, `src/app/lab/posts`, `src/sections/posts`, plus the app shell and sidebar |
 | Write | `aneka-write` | `src/app/write`, `src/app/lab/write`, `src/sections/write` |
 | Media | `aneka-media` | `src/app/media`, `src/app/lab/media`, `src/sections/media`, including the picker Write uses |
+| Pages | `aneka-pages` | `src/app/pages`, `src/app/lab/pages`, `src/sections/pages`. The page builder |
 
 Your section's brief is `docs/sections/<section>.md`. Keep it current: what was tried, what was picked, what's open.
 
@@ -53,6 +54,7 @@ File: https://app.paper.design/file/01MAXKACS1GSRBHAN8EFCHCM9Z
 - First pass: page "January 6 demo". Don't edit it. It's the record of where we started.
 - Put new explorations on your own page, named after the section, for example "Sign in explorations".
 - Leave "Design map (rough)" alone. Another agent works there.
+- "Page builder experiment" is read-only for sessions too, unless the user asks for a change there.
 - Paper is for quick, wide exploration. Code is for anything that depends on motion, typing, states or real content.
 - Once something is picked, the code is the truth. Update Paper only if the user wants it there.
 - Token names are the same in Paper and `globals.css`. Change both together.

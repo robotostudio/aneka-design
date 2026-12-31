@@ -173,4 +173,22 @@ export const sections: Section[] = [
       },
     ],
   },
+  {
+    id: "pages",
+    title: "Pages",
+    href: "/lab/pages/on-page",
+    scope: "Page builder. Nothing picked yet",
+    iterations: [
+      {
+        name: "A new page",
+        href: "/lab/pages/new",
+        note: "Describe it and watch the blocks arrive, or try a whole page at full size",
+      },
+      {
+        name: "A. On the page",
+        href: "/lab/pages/on-page",
+        note: "The page is the editor. Try new blocks at full size, where they'll go",
+      },
+    ],
+  },
 ];
