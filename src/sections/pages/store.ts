@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from "react";
-import { make, sampleAbout, samplePage, read, write, type About, type Block, type BlockType, type Data } from "./blocks";
+import { here, make, sampleAbout, samplePage, read, write, type About, type Block, type BlockType, type Data } from "./blocks";
 
 type Page = { blocks: Block[]; about: About };
 type State = Page & {
@@ -62,7 +62,7 @@ const subscribers = Object.fromEntries(
       if (!started.has(page)) {
         started.add(page);
         try {
-          const kept = JSON.parse(localStorage.getItem(storeKey(page)) ?? "null");
+          const kept = JSON.parse(here(localStorage.getItem(storeKey(page)) ?? "null"));
           if (kept?.blocks && kept?.about) set({ blocks: kept.blocks, about: kept.about, live: kept.live }, page);
         } catch {
           // Starts from the sample.

@@ -53,7 +53,13 @@ export const fields: Record<BlockType, Field[]> = {
 export const fieldsOf = ({ type, layout }: Block) =>
   fields[type].filter((field) => field.kind !== "picture" || !(layout === "words" || (type === "quote" && layout === "centre")));
 
-const photo = (id: number, width = 1600, height = 1100) => `https://picsum.photos/id/${id}/${width}/${height}`;
+/** Photos that come with the project, so the demo works without internet. */
+const saved = new Set([20, 180, 445, 452, 1027, 1048, 1067]);
+/** The number is the photo's Lorem Picsum id. Credits are in public/samples/README.md. */
+export const photo = (id: number) => `/samples/${id}-1600.webp`;
+/** Pages kept in a browser may still have the web address of a photo that's in the project now. */
+export const here = (text: string) =>
+  text.replace(/https:\/\/picsum\.photos\/id\/(\d+)\/\d+\/\d+(\.webp)?/g, (address, id) => (saved.has(Number(id)) ? photo(Number(id)) : address));
 
 export const kinds: Kind[] = [
   {
@@ -119,7 +125,7 @@ export const kinds: Kind[] = [
       quote: "We moved forty landing pages in a week, and marketing hasn’t asked a developer for a text change since.",
       name: "Ines Duarte",
       role: "Head of web, Northwind",
-      picture: { src: photo(1027, 900, 1100), alt: "A woman looking over her shoulder outdoors" },
+      picture: { src: photo(1027), alt: "A woman looking over her shoulder outdoors" },
     }),
   },
   {

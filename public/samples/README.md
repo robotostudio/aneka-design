@@ -33,3 +33,6 @@ The photos are from Unsplash, under the [Unsplash License](https://unsplash.com/
 | [534](https://unsplash.com/photos/JWiMShWiF14) | Jeff Sheldon |
 | [604](https://unsplash.com/photos/xVHr4B1WApk) | Chelsea Francis |
 | [670](https://unsplash.com/photos/a9nu_KeLdm8) | Gabriel Garcia Marengo |
+| [1027](https://unsplash.com/photos/LyeduBb2Auk) | Roksolana Zasiadko |
+| [1048](https://unsplash.com/photos/b5POxb2aL9o) | Anthony DELANOIX |
+| [1067](https://unsplash.com/photos/-icmOdYWXuQ) | Kevin Young |
