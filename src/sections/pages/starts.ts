@@ -1,4 +1,4 @@
-import { kindOf, kinds, make, sampleAbout, samplePage, tones, type About, type Block, type BlockType, type Data, type Tone } from "./blocks";
+import { kindOf, kinds, make, photo, sampleAbout, samplePage, tones, type About, type Block, type BlockType, type Data, type Tone } from "./blocks";
 
 /** A whole page, before it has a place in the store. */
 export type Plan = { about: About; blocks: Block[] };
@@ -8,7 +8,6 @@ export type Plan = { about: About; blocks: Block[] };
  * customer's words that nobody gave it.
  */
 const block = (type: BlockType, data: Data, change: Partial<Block> = {}) => make(type, "", { ...change, data: { ...kindOf(type).data(), ...data } });
-const photo = (id: number) => `https://picsum.photos/id/${id}/1600/1100`;
 
 const wordpress = (): Plan => ({
   about: { title: "Leaving WordPress", path: "/wordpress", summary: "Move your site without losing a page, a picture or a link. See what comes with you, and plan the switch." },
